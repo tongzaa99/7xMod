@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  通知栏小图标：和应用图标同一个标志，只取形状。
+  取前景中间那一块铺满 24dp（视口 24..84）；笔画加粗，否则在状态栏里太细。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+
+    <group
+        android:translateX="-24"
+        android:translateY="-24">
+
+        <path
+            android:pathData="M35.62,72.38 A26,26 0 1 1 72.38,72.38"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="6.5" />
+
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M54,38 A16,16 0 1 1 53.99,38 Z M54,46 A8,8 0 1 1 53.99,46 Z" />
+
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M54,76 A4,4 0 1 1 53.99,76 Z" />
+    </group>
+</vector>

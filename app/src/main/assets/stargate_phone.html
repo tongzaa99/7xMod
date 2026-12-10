@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>7xMod · Stargate Phone Studio</title>
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --surface: #1a1b1f;
+    --sunken: #282a30;
+    --line: #2f323a;
+    --text: #f1f2f4;
+    --sub: #9ea2aa;
+    --energy: #f26b38;
+    --danger: #f0555a;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif;
+    padding: 14px 14px 32px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 18px; font-weight: 700; }
+  .brand span { color: var(--energy); }
+  .badge { font-size: 11px; color: var(--ok); background: rgba(52,211,153,.14); padding: 4px 10px; border-radius: 99px; font-weight: 600; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 100%; overflow: hidden; }
+  .label { font-size: 12px; color: var(--sub); font-weight: 600; }
+  .curtain-box { background: #101114; border: 1px solid #2b2d34; border-radius: 20px; padding: 8px 10px; }
+  #previewCanvas { width: 100%; height: 42px; display: block; border-radius: 8px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border-radius: 12px; padding: 4px; gap: 4px; border: 1px solid var(--line); }
+  .tab { border: 0; background: transparent; color: var(--sub); font: inherit; font-size: 14px; font-weight: 600; padding: 10px 8px; border-radius: 9px; cursor: pointer; }
+  .tab.active { background: var(--energy); color: #fff; }
+  .hidden { display: none !important; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn { border: 1px solid var(--line); background: var(--sunken); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; padding: 9px 13px; border-radius: 10px; cursor: pointer; }
+  .btn.active { background: var(--energy); border-color: var(--energy); color: #fff; }
+  .btn.primary { background: var(--energy); border-color: var(--energy); color: #fff; padding: 13px 16px; font-size: 15px; flex: 1; }
+  .btn.save { background: #262b35; border-color: #3c4352; padding: 13px 14px; font-size: 14px; }
+  .btn.stop { background: rgba(240,85,90,.16); border-color: var(--danger); color: #ff9a9e; padding: 13px 14px; font-size: 14px; }
+  .upload-zone {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border: 1.5px dashed var(--energy); background: rgba(242,107,56,.08); border-radius: 14px;
+    padding: 18px; text-align: center; cursor: pointer;
+  }
+  .upload-zone input { display: none; }
+  .slider-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+  .slider-row span { min-width: 82px; color: var(--sub); }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--energy); }
+  .slider-row b { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  .draw-scroll {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    background: #101114; border: 1px solid #2b2d34; border-radius: 12px; padding: 8px;
+  }
+  #drawCanvas { display: block; touch-action: none; border-radius: 6px; }
+  input[type=text] {
+    width: 100%; background: var(--sunken); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px;
+  }
+  #statusBar { font-size: 12.5px; color: var(--ok); text-align: center; min-height: 18px; }
+  .hint { font-size: 11.5px; color: var(--sub); line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span>7xMod</span> · Stargate Studio</div>
+    <div class="badge">เชื่อมต่อรถแล้ว</div>
+  </header>
+
+  <!-- Live 230x8 Curtain Preview -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <span class="label">พรีวิวม่านไฟหน้ารถ Zeekr 7X (230 × 8 จุด)</span>
+      <span class="label" id="dotCount">0 จุดสว่าง</span>
+    </div>
+    <div class="curtain-box">
+      <canvas id="previewCanvas" width="920" height="48"></canvas>
+    </div>
+    <div class="hint">แถบสีส้มตรงกลางคือตำแหน่งโลโก้ Zeekr (คอลัมน์ 104–125)</div>
+  </div>
+
+  <!-- Mode Switch -->
+  <div class="tabs">
+    <button class="tab active" id="tabUpload">🖼 อัพรูปจากมือถือ</button>
+    <button class="tab" id="tabDraw">🎨 วาดรูปด้วยนิ้ว</button>
+  </div>
+
+  <!-- Upload Photo Panel -->
+  <div class="card" id="panelUpload">
+    <label class="upload-zone">
+      <input type="file" id="fileInput" accept="image/*">
+      <div style="font-size:26px;">📷</div>
+      <div style="font-weight:700;font-size:15px;">แตะเพื่อเลือกรูปจากมือถือ</div>
+      <div class="hint" id="fileName">รองรับ JPG, PNG, WebP (โลโก้ ตัวหนังสือ ภาพขาว-ดำจะคมชัดที่สุด)</div>
+    </label>
+
+    <div class="row">
+      <span class="label">จัดวาง:</span>
+      <button class="btn active" data-fit="contain">กลางม่าน</button>
+      <button class="btn" data-fit="stretch">เต็มความกว้าง</button>
+      <button class="btn" data-fit="split">ซ้าย-ขวาเลี่ยงโลโก้</button>
+    </div>
+
+    <div class="slider-row">
+      <span>ความคม/ตัดขอบ</span>
+      <input type="range" id="threshSlider" min="15" max="240" value="128">
+      <b id="threshVal">128</b>
+    </div>
+    <div class="slider-row">
+      <span>คอนทราสต์</span>
+      <input type="range" id="contrastSlider" min="-60" max="120" value="35">
+      <b id="contrastVal">+35</b>
+    </div>
+
+    <div class="row">
+      <button class="btn active" id="btnDither">เกลี่ยจุด (Dither): เปิด</button>
+      <button class="btn" id="btnImgInvert">กลับสีขาว-ดำ</button>
+    </div>
+  </div>
+
+  <!-- Finger Draw Panel -->
+  <div class="card hidden" id="panelDraw">
+    <div class="row">
+      <button class="btn active" id="toolPen">✏️ วาด</button>
+      <button class="btn" id="toolErase">🧹 ยางลบ</button>
+      <button class="btn" id="toolSize">หัวแปรง: 1×1</button>
+      <button class="btn" id="toolMirror">🪞 สมมาตรซ้าย-ขวา</button>
+      <button class="btn" id="toolInvert">กลับสี</button>
+      <button class="btn" id="toolClear">ล้าง</button>
+    </div>
+
+    <div class="row">
+      <input type="text" id="stampText" placeholder="พิมพ์ข้อความสั้น เช่น 7XMOD, HELLO" style="flex:1;" maxlength="20">
+      <button class="btn active" id="btnStamp">วางข้อความ</button>
+    </div>
+
+    <div class="hint">เลื่อนแถบแนวนอนเพื่อดูช่วงอื่นของม่านไฟ 230 คอลัมน์ แล้วใช้นิ้วแตะหรือลากวาดได้เลย</div>
+    <div class="draw-scroll" id="drawScroll">
+      <canvas id="drawCanvas" width="2300" height="120"></canvas>
+    </div>
+    <div class="slider-row">
+      <span>เลื่อนตำแหน่ง</span>
+      <input type="range" id="panSlider" min="0" max="100" value="38">
+      <b id="panVal">กลาง</b>
+    </div>
+  </div>
+
+  <!-- Name & Send Controls -->
+  <div class="card">
+    <span class="label">ชื่อลาย (สำหรับเก็บใน "ลายของฉัน" บนรถ)</span>
+    <input type="text" id="designName" value="ลายจากมือถือ" maxlength="32">
+    <div class="row">
+      <button class="btn primary" id="btnSendLive">✨ ส่งขึ้นม่านไฟรถทันที</button>
+    </div>
+    <div class="row">
+      <button class="btn save" id="btnSaveCar" style="flex:1;">💾 บันทึกเก็บในรถ</button>
+      <button class="btn stop" id="btnStopCar">⏹ หยุดม่านไฟ</button>
+    </div>
+    <div id="statusBar"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const W = 230, H = 8, LOGO_FROM = 104, LOGO_TO = 125;
+  const dots = new Uint8Array(W * H);
+  const token = (location.pathname.split('/s/')[1] || '').split('/')[0];
+
+  const previewCanvas = document.getElementById('previewCanvas');
+  const pCtx = previewCanvas.getContext('2d');
+  const drawCanvas = document.getElementById('drawCanvas');
+  const dCtx = drawCanvas.getContext('2d');
+  const drawScroll = document.getElementById('drawScroll');
+  const statusBar = document.getElementById('statusBar');
+
+  let mode = 'upload';
+  let loadedImg = null;
+  let fitMode = 'contain';
+  let useDither = true;
+  let imgInvert = false;
+  let penMode = 'draw';
+  let brushSize = 1;
+  let mirrorDraw = false;
+  let drawing = false;
+
+  // --- Rendering ---
+  function renderPreview() {
+    const cw = previewCanvas.width, ch = previewCanvas.height;
+    pCtx.fillStyle = '#0d0e11';
+    pCtx.fillRect(0, 0, cw, ch);
+    const dx = cw / W, dy = ch / H;
+    pCtx.fillStyle = 'rgba(242,107,56,0.28)';
+    pCtx.fillRect(LOGO_FROM * dx, 0, (LOGO_TO - LOGO_FROM + 1) * dx, ch);
+    let count = 0;
+    const r = Math.max(1.2, Math.min(dx, dy) * 0.36);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const on = dots[y * W + x] === 1;
+        if (on) count++;
+        pCtx.fillStyle = on ? '#ffffff' : 'rgba(255,255,255,0.09)';
+        pCtx.beginPath();
+        pCtx.arc(x * dx + dx / 2, y * dy + dy / 2, r, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+    }
+    document.getElementById('dotCount').textContent = count + ' จุดสว่าง';
+  }
+
+  function renderDrawCanvas() {
+    const cw = drawCanvas.width, ch = drawCanvas.height;
+    const dx = cw / W, dy = ch / H;
+    dCtx.fillStyle = '#111216';
+    dCtx.fillRect(0, 0, cw, ch);
+    dCtx.fillStyle = 'rgba(242,107,56,0.22)';
+    dCtx.fillRect(LOGO_FROM * dx, 0, (LOGO_TO - LOGO_FROM + 1) * dx, ch);
+
+    dCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+    dCtx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 5) {
+      dCtx.beginPath(); dCtx.moveTo(x * dx, 0); dCtx.lineTo(x * dx, ch); dCtx.stroke();
+    }
+    for (let y = 0; y <= H; y++) {
+      dCtx.beginPath(); dCtx.moveTo(0, y * dy); dCtx.lineTo(cw, y * dy); dCtx.stroke();
+    }
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const on = dots[y * W + x] === 1;
+        dCtx.fillStyle = on ? '#ffffff' : 'rgba(255,255,255,0.12)';
+        dCtx.beginPath();
+        dCtx.arc(x * dx + dx / 2, y * dy + dy / 2, 3.6, 0, Math.PI * 2);
+        dCtx.fill();
+      }
+    }
+  }
+
+  function renderAll() {
+    renderPreview();
+    renderDrawCanvas();
+  }
+
+  // --- Image to 230x8 LED Matrix Converter ---
+  function convertImage() {
+    if (!loadedImg) return;
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const octx = off.getContext('2d');
+    octx.fillStyle = '#000000';
+    octx.fillRect(0, 0, W, H);
+
+    const iw = loadedImg.naturalWidth || loadedImg.width;
+    const ih = loadedImg.naturalHeight || loadedImg.height;
+
+    if (fitMode === 'stretch') {
+      octx.drawImage(loadedImg, 0, 0, W, H);
+    } else if (fitMode === 'split') {
+      const sideW = LOGO_FROM - 4;
+      const scale = Math.min(sideW / iw, H / ih);
+      const dw = iw * scale, dh = ih * scale;
+      const lx = (sideW - dw) / 2, ly = (H - dh) / 2;
+      octx.drawImage(loadedImg, lx, ly, dw, dh);
+      const rx = LOGO_TO + 4 + (W - (LOGO_TO + 4) - dw) / 2;
+      octx.drawImage(loadedImg, rx, ly, dw, dh);
+    } else {
+      const scale = Math.min(W / iw, H / ih);
+      const dw = iw * scale, dh = ih * scale;
+      octx.drawImage(loadedImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    }
+
+    const imgData = octx.getImageData(0, 0, W, H).data;
+    const gray = new Float32Array(W * H);
+    const contrast = Number(document.getElementById('contrastSlider').value);
+    const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+    const thresh = Number(document.getElementById('threshSlider').value);
+
+    for (let i = 0; i < W * H; i++) {
+      const r = imgData[i * 4], g = imgData[i * 4 + 1], b = imgData[i * 4 + 2], a = imgData[i * 4 + 3] / 255;
+      let lum = (0.299 * r + 0.587 * g + 0.114 * b) * a;
+      lum = Math.max(0, Math.min(255, factor * (lum - 128) + 128));
+      if (imgInvert) lum = 255 - lum;
+      gray[i] = lum;
+    }
+
+    if (useDither) {
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const idx = y * W + x;
+          const oldVal = gray[idx];
+          const newVal = oldVal >= thresh ? 255 : 0;
+          dots[idx] = newVal ? 1 : 0;
+          const err = oldVal - newVal;
+          if (x + 1 < W) gray[idx + 1] += err * 7 / 16;
+          if (y + 1 < H) {
+            if (x > 0) gray[idx + W - 1] += err * 3 / 16;
+            gray[idx + W] += err * 5 / 16;
+            if (x + 1 < W) gray[idx + W + 1] += err * 1 / 16;
+          }
+        }
+      }
+    } else {
+      for (let i = 0; i < W * H; i++) {
+        dots[i] = gray[i] >= thresh ? 1 : 0;
+      }
+    }
+    renderAll();
+  }
+
+  // --- Finger Drawing ---
+  function paintAt(clientX, clientY) {
+    const rect = drawCanvas.getBoundingClientRect();
+    const gx = Math.floor(((clientX - rect.left) / rect.width) * W);
+    const gy = Math.floor(((clientY - rect.top) / rect.height) * H);
+    const val = penMode === 'draw' ? 1 : 0;
+    for (let dy = 0; dy < brushSize; dy++) {
+      for (let dx = 0; dx < brushSize; dx++) {
+        const x = gx + dx, y = gy + dy;
+        if (x >= 0 && x < W && y >= 0 && y < H) {
+          dots[y * W + x] = val;
+          if (mirrorDraw) {
+            const mx = W - 1 - x;
+            dots[y * W + mx] = val;
+          }
+        }
+      }
+    }
+    renderAll();
+  }
+
+  drawCanvas.addEventListener('pointerdown', e => {
+    drawing = true;
+    drawCanvas.setPointerCapture(e.pointerId);
+    paintAt(e.clientX, e.clientY);
+  });
+  drawCanvas.addEventListener('pointermove', e => { if (drawing) paintAt(e.clientX, e.clientY); });
+  drawCanvas.addEventListener('pointerup', () => { drawing = false; });
+  drawCanvas.addEventListener('pointercancel', () => { drawing = false; });
+
+  // Quick 3x5 Text Stamp
+  const FONT = {
+    'A':['010','101','111','101','101'],'B':['110','101','110','101','110'],'C':['011','100','100','100','011'],
+    'D':['110','101','101','101','110'],'E':['111','100','110','100','111'],'F':['111','100','110','100','100'],
+    'G':['011','100','101','101','011'],'H':['101','101','111','101','101'],'I':['111','010','010','010','111'],
+    'J':['001','001','001','101','010'],'K':['101','101','110','101','101'],'L':['100','100','100','100','111'],
+    'M':['101','111','101','101','101'],'N':['110','101','101','101','101'],'O':['010','101','101','101','010'],
+    'P':['110','101','110','100','100'],'Q':['010','101','101','011','001'],'R':['110','101','110','101','101'],
+    'S':['011','100','010','001','110'],'T':['111','010','010','010','010'],'U':['101','101','101','101','111'],
+    'V':['101','101','101','101','010'],'W':['101','101','101','111','101'],'X':['101','101','010','101','101'],
+    'Y':['101','101','010','010','010'],'Z':['111','001','010','100','111'],
+    '0':['111','101','101','101','111'],'1':['010','110','010','010','111'],'2':['111','001','111','100','111'],
+    '3':['111','001','111','001','111'],'4':['101','101','111','001','001'],'5':['111','100','111','001','111'],
+    '6':['111','100','111','101','111'],'7':['111','001','010','010','010'],'8':['111','101','111','101','111'],
+    '9':['111','101','111','001','111'],' ':['00','00','00','00','00'],'!':['1','1','1','0','1'],'-':['000','000','111','000','000']
+  };
+
+  function stampMessage(msg) {
+    dots.fill(0);
+    const cols = [];
+    for (const ch of (msg || '7XMOD').toUpperCase()) {
+      const g = FONT[ch] || FONT[' '];
+      for (let x = 0; x < g[0].length; x++) {
+        const col = [];
+        for (let y = 0; y < 5; y++) col.push(g[y][x] === '1' ? 1 : 0);
+        cols.push(col); cols.push(col); // 2x wide for crisp visibility on 230-col curtain
+      }
+      cols.push([0,0,0,0,0]); cols.push([0,0,0,0,0]);
+    }
+    const startX = Math.max(0, Math.floor((W - cols.length) / 2));
+    for (let i = 0; i < cols.length && startX + i < W; i++) {
+      for (let y = 0; y < 5; y++) {
+        dots[(y + 1) * W + (startX + i)] = cols[i][y];
+      }
+    }
+    renderAll();
+  }
+
+  // --- Wire UI Events ---
+  document.getElementById('tabUpload').onclick = () => {
+    mode = 'upload';
+    document.getElementById('tabUpload').classList.add('active');
+    document.getElementById('tabDraw').classList.remove('active');
+    document.getElementById('panelUpload').classList.remove('hidden');
+    document.getElementById('panelDraw').classList.add('hidden');
+  };
+  document.getElementById('tabDraw').onclick = () => {
+    mode = 'draw';
+    document.getElementById('tabDraw').classList.add('active');
+    document.getElementById('tabUpload').classList.remove('active');
+    document.getElementById('panelDraw').classList.remove('hidden');
+    document.getElementById('panelUpload').classList.add('hidden');
+    renderDrawCanvas();
+    const maxScroll = Math.max(0, drawScroll.scrollWidth - drawScroll.clientWidth);
+    drawScroll.scrollLeft = maxScroll * 0.38;
+  };
+
+  document.getElementById('fileInput').onchange = e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    document.getElementById('fileName').textContent = 'ไฟล์ที่เลือก: ' + file.name;
+    document.getElementById('designName').value = file.name.replace(/\.[^.]+$/, '').slice(0, 28) || 'รูปจากมือถือ';
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { loadedImg = img; convertImage(); URL.revokeObjectURL(url); };
+    img.src = url;
+  };
+
+  document.querySelectorAll('[data-fit]').forEach(btn => {
+    btn.onclick = () => {
+      fitMode = btn.dataset.fit;
+      document.querySelectorAll('[data-fit]').forEach(b => b.classList.toggle('active', b === btn));
+      convertImage();
+    };
+  });
+
+  document.getElementById('threshSlider').oninput = e => {
+    document.getElementById('threshVal').textContent = e.target.value;
+    convertImage();
+  };
+  document.getElementById('contrastSlider').oninput = e => {
+    const v = Number(e.target.value);
+    document.getElementById('contrastVal').textContent = (v >= 0 ? '+' : '') + v;
+    convertImage();
+  };
+  document.getElementById('btnDither').onclick = e => {
+    useDither = !useDither;
+    e.target.classList.toggle('active', useDither);
+    e.target.textContent = 'เกลี่ยจุด (Dither): ' + (useDither ? 'เปิด' : 'ปิด');
+    convertImage();
+  };
+  document.getElementById('btnImgInvert').onclick = e => {
+    imgInvert = !imgInvert;
+    e.target.classList.toggle('active', imgInvert);
+    convertImage();
+  };
+
+  document.getElementById('toolPen').onclick = () => {
+    penMode = 'draw';
+    document.getElementById('toolPen').classList.add('active');
+    document.getElementById('toolErase').classList.remove('active');
+  };
+  document.getElementById('toolErase').onclick = () => {
+    penMode = 'erase';
+    document.getElementById('toolErase').classList.add('active');
+    document.getElementById('toolPen').classList.remove('active');
+  };
+  document.getElementById('toolSize').onclick = e => {
+    brushSize = brushSize === 1 ? 2 : 1;
+    e.target.textContent = 'หัวแปรง: ' + brushSize + '×' + brushSize;
+  };
+  document.getElementById('toolMirror').onclick = e => {
+    mirrorDraw = !mirrorDraw;
+    e.target.classList.toggle('active', mirrorDraw);
+  };
+  document.getElementById('toolInvert').onclick = () => {
+    for (let i = 0; i < dots.length; i++) dots[i] = dots[i] ? 0 : 1;
+    renderAll();
+  };
+  document.getElementById('toolClear').onclick = () => { dots.fill(0); renderAll(); };
+  document.getElementById('btnStamp').onclick = () => {
+    const txt = document.getElementById('stampText').value.trim() || '7XMOD';
+    document.getElementById('designName').value = txt;
+    stampMessage(txt);
+  };
+  document.getElementById('panSlider').oninput = e => {
+    const pct = Number(e.target.value);
+    const maxScroll = Math.max(0, drawScroll.scrollWidth - drawScroll.clientWidth);
+    drawScroll.scrollLeft = (pct / 100) * maxScroll;
+    document.getElementById('panVal').textContent = pct < 30 ? 'ซ้าย' : pct > 70 ? 'ขวา' : 'กลาง';
+  };
+
+  // --- Send to Car API ---
+  function dotsString() {
+    let s = '';
+    for (let i = 0; i < dots.length; i++) s += dots[i] ? '1' : '0';
+    return s;
+  }
+
+  async function callCar(endpoint, payload, okMsg) {
+    statusBar.style.color = '#f58a5e';
+    statusBar.textContent = 'กำลังส่งไปที่รถ…';
+    try {
+      const res = await fetch('/api/' + token + '/' + endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {})
+      });
+      const json = await res.json();
+      if (json.ok) {
+        statusBar.style.color = '#34d399';
+        statusBar.textContent = okMsg + (json.message ? ' (' + json.message + ')' : '');
+      } else {
+        statusBar.style.color = '#f0555a';
+        statusBar.textContent = 'ไม่สำเร็จ: ' + (json.message || res.status);
+      }
+    } catch (err) {
+      statusBar.style.color = '#f0555a';
+      statusBar.textContent = 'เชื่อมต่อรถไม่ได้ โปรดตรวจว่ายังเปิดหน้า QR บนจอรถอยู่';
+    }
+  }
+
+  document.getElementById('btnSendLive').onclick = () => {
+    const name = document.getElementById('designName').value.trim() || 'Phone design';
+    callCar('play', { dots: dotsString(), name }, '✅ ส่งขึ้นม่านไฟ Stargate แล้ว!');
+  };
+  document.getElementById('btnSaveCar').onclick = () => {
+    const name = document.getElementById('designName').value.trim() || 'Phone design';
+    callCar('save', { dots: dotsString(), name, play: true }, '💾 บันทึกลง "ลายของฉัน" และส่งขึ้นม่านไฟแล้ว!');
+  };
+  document.getElementById('btnStopCar').onclick = () => {
+    callCar('stop', {}, '⏹ หยุดม่านไฟแล้ว');
+  };
+
+  // Initial welcome pattern
+  stampMessage('7XMOD');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  主题图标用的单色层（Android 13 起）。系统只取形状，颜色由系统按壁纸上色。
+  和前景同一套几何：仪表弧、镜头外圈、镜片（挖空高光）、录制点。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M35.62,72.38 A26,26 0 1 1 72.38,72.38"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="5" />
+
+    <path
+        android:pathData="M54,40 A14,14 0 1 1 53.99,40 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4" />
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,46 A8,8 0 1 1 53.99,46 Z M50.5,49 A2.2,2.2 0 1 1 50.49,49 Z" />
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,77 A3.2,3.2 0 1 1 53.99,77 Z" />
+</vector>
