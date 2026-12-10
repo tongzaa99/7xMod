@@ -68,6 +68,21 @@
             android:textAppearance="@style/TextAppearance.Cam.Caption"
             android:textColor="@color/text_secondary" />
 
+        <TextView
+            android:id="@+id/home_status_theme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/bg_mod_pill_bar"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:text="@string/mod_theme_button"
+            android:textAppearance="@style/TextAppearance.Cam.Micro"
+            android:textColor="@color/energy_text" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/home_status_settings"
             style="@style/Widget.Cam.IconButton"
@@ -109,6 +124,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/home_brand_tagline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"

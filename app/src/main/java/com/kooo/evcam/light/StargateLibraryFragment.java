@@ -110,7 +110,10 @@ public class StargateLibraryFragment extends Fragment {
                 ((MainActivity) getActivity()).openPage(MainActivity.PAGE_HOME);
             }
         });
-        view.findViewById(R.id.sl_phone_qr).setOnClickListener(v -> openPhoneQr());
+        MaterialButton phoneQr = view.findViewById(R.id.sl_phone_qr);
+        phoneQr.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                com.kooo.evcam.ui.AppAccent.primary(requireContext())));
+        phoneQr.setOnClickListener(v -> openPhoneQr());
         hold.setOnCheckedChangeListener((b, on) -> {
             if (!b.isPressed()) {
                 return;

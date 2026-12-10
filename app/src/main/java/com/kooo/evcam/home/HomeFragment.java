@@ -109,6 +109,9 @@ public class HomeFragment extends Fragment {
     private TextView statusBatt;
     private TextView statusMood;
     private TextView statusRight;
+    private TextView statusTheme;
+    private TextView brandTagline;
+    private TextView quickEditBtn;
     private TextView speedPill;
 
     private AppConfig config;
@@ -145,7 +148,14 @@ public class HomeFragment extends Fragment {
         statusBatt = view.findViewById(R.id.home_status_batt);
         statusMood = view.findViewById(R.id.home_status_mood);
         statusRight = view.findViewById(R.id.home_status_right);
+        statusTheme = view.findViewById(R.id.home_status_theme);
+        brandTagline = view.findViewById(R.id.home_brand_tagline);
+        quickEditBtn = view.findViewById(R.id.home_quick_edit);
         speedPill = view.findViewById(R.id.home_speed_pill);
+        statusTheme.setOnClickListener(v -> com.kooo.evcam.ui.AppAccent.showPicker(requireActivity(), () -> {
+            updateTabs();
+            refresh();
+        }));
         view.findViewById(R.id.home_status_settings).setOnClickListener(
                 v -> page(MainActivity.PAGE_SETTINGS_PREFIX + "screen_recording"));
 
@@ -571,6 +581,7 @@ public class HomeFragment extends Fragment {
         for (int i = 0; i < tabViews.length; i++) {
             boolean selected = i == activeTab;
             tabViews[i].setActivated(selected);
+            tabViews[i].setBackground(com.kooo.evcam.ui.AppAccent.pillBackground(requireContext(), selected));
             tabViews[i].setTextColor(ContextCompat.getColor(requireContext(),
                     selected ? R.color.on_energy : R.color.text_secondary));
         }
@@ -703,7 +714,9 @@ public class HomeFragment extends Fragment {
                 boolean active = on.get();
                 state.setText(label.get());
                 state.setActivated(active);
+                state.setBackground(com.kooo.evcam.ui.AppAccent.pillBackground(requireContext(), active));
                 view.setActivated(active);
+                view.setBackground(com.kooo.evcam.ui.AppAccent.cardBackground(requireContext(), active));
                 state.setTextColor(ContextCompat.getColor(requireContext(),
                         active ? R.color.on_energy : R.color.text_secondary));
             });
@@ -715,8 +728,10 @@ public class HomeFragment extends Fragment {
                 boolean active = on.get();
                 state.setText(label.get());
                 view.setActivated(active);
-                state.setTextColor(ContextCompat.getColor(requireContext(),
-                        active ? R.color.energy_text : R.color.text_tertiary));
+                view.setBackground(com.kooo.evcam.ui.AppAccent.cardBackground(requireContext(), active));
+                state.setTextColor(active
+                        ? com.kooo.evcam.ui.AppAccent.text(requireContext())
+                        : ContextCompat.getColor(requireContext(), R.color.text_tertiary));
             });
             return this;
         }
@@ -744,9 +759,16 @@ public class HomeFragment extends Fragment {
         recState.setText(rec ? R.string.home_rec_on : R.string.home_rec_off);
         recState.setTextColor(ContextCompat.getColor(context, rec ? R.color.recording_text : R.color.text_secondary));
         recToggle.setText(rec ? R.string.home_action_stop : R.string.home_action_start);
+        int accentPrimary = com.kooo.evcam.ui.AppAccent.primary(context);
+        int accentText = com.kooo.evcam.ui.AppAccent.text(context);
         recToggle.setBackgroundTintList(ColorStateList.valueOf(
-                ContextCompat.getColor(context, rec ? R.color.recording : R.color.energy)));
+                rec ? ContextCompat.getColor(context, R.color.recording) : accentPrimary));
         recToggle.setTextColor(ContextCompat.getColor(context, R.color.on_energy));
+        statusMood.setTextColor(accentText);
+        statusTheme.setTextColor(accentText);
+        brandTagline.setTextColor(accentText);
+        quickEditBtn.setTextColor(accentText);
+        updateTabs();
 
         // Top Vehicle Telemetry Status Strip & Speed Pill
         VehicleState vs = Telemetry.get().latest();

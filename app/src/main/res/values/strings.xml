@@ -2569,4 +2569,16 @@ Then reopen this app.</string>
     <string name="stargate_qr_default_name">Phone design</string>
     <string name="stargate_qr_failed">Could not start the local QR studio server</string>
     <string name="stargate_qr_keep_open">Keep this window open while drawing or uploading from your phone</string>
+
+    <!-- 7xMod in-app accent color theme -->
+    <string name="pref_app_accent_title">App theme color</string>
+    <string name="pref_app_accent_summary">Choose the accent color across 7xMod</string>
+    <string name="mod_theme_button">Theme</string>
+    <string name="accent_orange">Zeekr Orange</string>
+    <string name="accent_cyan">Electric Cyan</string>
+    <string name="accent_blue">Sport Blue</string>
+    <string name="accent_emerald">Emerald Green</string>
+    <string name="accent_violet">Neon Violet</string>
+    <string name="accent_crimson">Racing Red</string>
+    <string name="accent_gold">Champagne Gold</string>
 </resources>

@@ -2544,4 +2544,16 @@
     <string name="stargate_qr_default_name">ลายจากมือถือ</string>
     <string name="stargate_qr_failed">ไม่สามารถเปิดเซิร์ฟเวอร์ QR สตูดิโอได้</string>
     <string name="stargate_qr_keep_open">เปิดหน้าต่างนี้ค้างไว้ระหว่างอัพรูปหรือวาดจากมือถือ</string>
+
+    <!-- 7xMod in-app accent color theme -->
+    <string name="pref_app_accent_title">สีธีมภายในแอป</string>
+    <string name="pref_app_accent_summary">เลือกสีหลักของปุ่ม การ์ด และแถบเมนูใน 7xMod</string>
+    <string name="mod_theme_button">สีธีม</string>
+    <string name="accent_orange">ส้ม Zeekr</string>
+    <string name="accent_cyan">ฟ้าไฟฟ้า (Cyan)</string>
+    <string name="accent_blue">น้ำเงิน Sport</string>
+    <string name="accent_emerald">เขียวมรกต</string>
+    <string name="accent_violet">ม่วง Neon</string>
+    <string name="accent_crimson">แดง Racing</string>
+    <string name="accent_gold">ทอง Champagne</string>
 </resources>

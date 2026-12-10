@@ -2698,6 +2698,17 @@ public class AppConfig {
         }
     }
 
+    private static final String KEY_APP_ACCENT = "app_accent";
+
+    /** Selected 7xMod accent color key (orange, cyan, blue, emerald, violet, crimson, gold). */
+    public String getAppAccent() {
+        return prefs.getString(KEY_APP_ACCENT, "orange");
+    }
+
+    public void setAppAccent(String key) {
+        prefs.edit().putString(KEY_APP_ACCENT, key == null ? "orange" : key).apply();
+    }
+
     private static final String KEY_SAVED_PLACES = "saved_places";
 
     /** Places the person named, as JSON ({@link com.kooo.evcam.nav.SavedPlaces}). */

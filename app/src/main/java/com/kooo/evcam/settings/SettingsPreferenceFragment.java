@@ -1176,6 +1176,16 @@ public class SettingsPreferenceFragment extends PreferenceFragmentCompat {
 
     private void bindInterface() {
         bindLanguage();
+        Preference accentPref = findPreference("pref_app_accent");
+        if (accentPref != null) {
+            accentPref.setSummary(com.kooo.evcam.ui.AppAccent.currentName(requireContext()));
+            accentPref.setOnPreferenceClickListener(p -> {
+                com.kooo.evcam.ui.AppAccent.showPicker(requireActivity(), () -> {
+                    p.setSummary(com.kooo.evcam.ui.AppAccent.currentName(requireContext()));
+                });
+                return true;
+            });
+        }
         // 回到主界面时生效（MainActivity.showRecordingInterface 会按它重新摆一次）。
         // 在这里选过，首次启动就不必再问
         bindSegmented("pref_rail_side", SettingsRegistry.ACTION_RAIL_SIDE,

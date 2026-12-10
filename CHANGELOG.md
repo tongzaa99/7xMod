@@ -6,6 +6,7 @@
 - **Rebranded as 7xMod** (`lab.sevenx.mod`): installs cleanly side-by-side with 7xDash without overwriting, with self-hosted GitHub Releases update checking (`UPDATE_GITHUB_REPO` / `GITHUB_REPOSITORY`).
 - **Redesigned In-Car Home UI**: Top live vehicle telemetry status bar (gear, battery %, mood light, blind spot, automation), slim categorized side rail with larger touch targets, live speed pill next to clock, and categorized 3-column feature tabs (`Popular`, `Camera & clips`, `Car & Stargate`, `Media & audio`).
 - **Customizable Quick Controls**: Add or remove up to 16 car & app commands right from the Quick Controls header (`Customize`) and reset to defaults anytime; persisted in `AppConfig` and USB settings backup.
+- **In-App Accent Color Theme**: Switch the app's primary accent color across 7 palettes (`Zeekr Orange`, `Electric Cyan`, `Sport Blue`, `Emerald Green`, `Neon Violet`, `Racing Red`, `Champagne Gold`) from the Home status bar or Settings → Interface, applying live to cards, tabs, pills, side rail, and buttons.
 - **Stargate Phone QR Studio**: Scan a QR code on the Zeekr 7X screen over local Wi-Fi/hotspot (zero internet, no phone app required) to **upload any photo/image** (auto-converted to 230×8 LED dots with Floyd-Steinberg dithering, threshold, contrast, and logo-avoiding fit modes) or **finger-draw pixel art** (with mirror symmetry & quick text stamp) and beam it straight to the Stargate light curtain or save to My designs.
 
 ## [1.10.17-beta] - 2026-12-09

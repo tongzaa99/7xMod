@@ -8,6 +8,7 @@ Forked and customized from **7xDash** (`1.10.17-beta`), based on [zeekr-shortcut
 - **Side-by-side install (`lab.sevenx.mod`)** with automatic self-hosted GitHub Releases update checks.
 - **Cleaner In-Car Home UI**: live top telemetry bar (gear, battery %, mood light, blind spot, automation), slim 7-button side rail with large touch targets, and 4 category tabs (`Popular`, `Camera & clips`, `Car & Stargate`, `Media & audio`).
 - **Customizable Quick Controls**: tap **Customize** on the Home screen to add or remove any of 16 quick toggles/actions.
+- **In-App Theme Color Switcher**: pick from 7 accent palettes (`Zeekr Orange`, `Electric Cyan`, `Sport Blue`, `Emerald Green`, `Neon Violet`, `Racing Red`, `Champagne Gold`) from the top bar or Settings → Interface.
 - **Stargate Phone QR Studio**: scan a local Wi-Fi QR code from your phone to **upload photos/logos** (with dithering & logo-safe fit modes) or **draw pixel art with your finger** and send live to the Zeekr 7X Stargate front LED curtain.
 
 > Experimental, unofficial software with no vehicle safety certification. It does not replace the

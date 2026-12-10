@@ -208,6 +208,7 @@ public class SideRail extends LinearLayout {
                 cell.setBackgroundResource(active ? R.drawable.bg_home_rail_recording : R.drawable.bg_mod_rail_item);
             } else {
                 cell.setActivated(active);
+                cell.setBackground(com.kooo.evcam.ui.AppAccent.railBackground(getContext(), active));
             }
             int color = ContextCompat.getColor(getContext(),
                     active ? R.color.on_energy : R.color.text_secondary);
