@@ -87,7 +87,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 7xDash-apk
+          name: 7xMod-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
