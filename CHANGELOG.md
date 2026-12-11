@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1-beta] - 2026-12-11
+
+### App icon
+- **New 7xMod adaptive vector icon**: Zeekr OS 7 dark carbon background with subtle diagonal orange glow, Stargate 7-dot LED bar on top, bold frosted-white `7` + luminous Zeekr Orange `X`, bottom accent bar, plus matching Android 13+ monochrome themed icon and notification status bar icon (`ic_stat_app`).
+
 ## [1.0.0-beta] - 2026-12-11
 
 ### 7xMod Initial Release (based on 7xDash 1.10.17-beta)

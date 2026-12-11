@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 7xDash 图标底：极氪 OS 7 那种近黑，左上略亮、右下更暗，和主页壁纸同一个调子 -->
+<!-- 7xMod Adaptive Icon Background: Zeekr OS 7 carbon obsidian with subtle diagonal orange light slash -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Base dark carbon gradient -->
     <path android:pathData="M0,0 H108 V108 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -14,9 +16,31 @@
                 android:startX="0"
                 android:startY="0"
                 android:type="linear">
-                <item android:color="#FF2A2D33" android:offset="0" />
-                <item android:color="#FF0B0C0E" android:offset="1" />
+                <item android:color="#FF232730" android:offset="0" />
+                <item android:color="#FF111318" android:offset="0.55" />
+                <item android:color="#FF08090C" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
+
+    <!-- Zeekr OS 7 diagonal ambient glow slash -->
+    <path android:pathData="M-8,96 L116,28 L116,46 L-8,114 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="36"
+                android:startX="0"
+                android:startY="102"
+                android:type="linear">
+                <item android:color="#08F26B38" android:offset="0" />
+                <item android:color="#30F26B38" android:offset="0.5" />
+                <item android:color="#0AF26B38" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle top-left glass highlight -->
+    <path
+        android:fillColor="#0EFFFFFF"
+        android:pathData="M0,0 H72 L0,54 Z" />
 </vector>

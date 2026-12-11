@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  通知栏小图标：和应用图标同一个标志，只取形状。
-  取前景中间那一块铺满 24dp（视口 24..84）；笔画加粗，否则在状态栏里太细。
--->
+<!-- 7xMod notification status bar icon: bold silhouette matching the adaptive launcher icon -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -13,19 +10,31 @@
         android:translateX="-24"
         android:translateY="-24">
 
+        <!-- Stargate top dots -->
+        <path android:fillColor="#FFFFFFFF" android:pathData="M36,31 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M45,31 m-2.4,0 a2.4,2.4 0 1,1 4.8,0 a2.4,2.4 0 1,1 -4.8,0" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M54,31 m-2.6,0 a2.6,2.6 0 1,1 5.2,0 a2.6,2.6 0 1,1 -5.2,0" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M63,31 m-2.4,0 a2.4,2.4 0 1,1 4.8,0 a2.4,2.4 0 1,1 -4.8,0" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M72,31 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0" />
+
+        <!-- Bold 7X -->
         <path
-            android:pathData="M35.62,72.38 A26,26 0 1 1 72.38,72.38"
+            android:pathData="M29,43 H51 L38,68"
             android:strokeColor="#FFFFFFFF"
             android:strokeLineCap="round"
-            android:strokeWidth="6.5" />
-
+            android:strokeLineJoin="round"
+            android:strokeWidth="6.8" />
         <path
-            android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M54,38 A16,16 0 1 1 53.99,38 Z M54,46 A8,8 0 1 1 53.99,46 Z" />
+            android:pathData="M57,43 L79,68 M79,43 L57,68"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="6.8" />
 
+        <!-- Bottom bar -->
         <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M54,76 A4,4 0 1 1 53.99,76 Z" />
+            android:pathData="M38,77 H70"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.6" />
     </group>
 </vector>
