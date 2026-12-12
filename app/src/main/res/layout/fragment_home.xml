@@ -94,13 +94,379 @@
             app:icon="@drawable/ic_settings" />
     </LinearLayout>
 
-    <!-- Main 2-Column Body -->
+    <!-- Main Split Cockpit Workspace (Home = Live Google Maps + Resizable/Swappable Embedded Media) -->
+    <LinearLayout
+        android:id="@+id/home_split_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Live Google Maps EV Pane -->
+        <FrameLayout
+            android:id="@+id/home_map_pane"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="58"
+            android:background="@drawable/bg_mod_panel">
+
+            <!-- Embedded MapHost / MapLibre Google Maps surface -->
+            <FrameLayout
+                android:id="@+id/home_map_host"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- Top-left floating Turn-by-Turn / EV Status Glass Card -->
+            <LinearLayout
+                android:id="@+id/home_map_hud_card"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="14dp"
+                android:background="@drawable/bg_nav_card"
+                android:clickable="true"
+                android:elevation="6dp"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="12dp">
+
+                <TextView
+                    android:id="@+id/home_map_hud_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/cockpit_map_idle_title"
+                    android:textAppearance="@style/TextAppearance.Cam.Row"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:id="@+id/home_map_hud_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:maxLines="1"
+                    android:text="@string/cockpit_map_idle_sub"
+                    android:textAppearance="@style/TextAppearance.Cam.Caption"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+
+            <!-- Top-right floating Map controls (Recenter + Fullscreen Map) -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_margin="14dp"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_map_recenter"
+                    style="@style/Widget.Cam.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/nav_recenter"
+                    android:elevation="6dp"
+                    app:backgroundTint="@color/surface"
+                    app:cornerRadius="24dp"
+                    app:icon="@drawable/ic_recenter" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_map_fullscreen"
+                    style="@style/Widget.Cam.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:contentDescription="@string/cockpit_map_fullscreen"
+                    android:elevation="6dp"
+                    app:backgroundTint="@color/surface"
+                    app:cornerRadius="24dp"
+                    app:icon="@drawable/ic_fullscreen" />
+            </LinearLayout>
+
+            <!-- Bottom-left Quick Map POI Chips (800V Chargers + Search Route) -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="14dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_map_chip_chargers"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:elevation="6dp"
+                    android:text="@string/cockpit_map_chargers"
+                    app:backgroundTint="@color/surface"
+                    app:cornerRadius="24dp"
+                    app:icon="@drawable/ic_flash" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_map_chip_search"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:elevation="6dp"
+                    android:text="@string/cockpit_map_search"
+                    app:backgroundTint="@color/surface"
+                    app:cornerRadius="24dp"
+                    app:icon="@drawable/ic_navigation" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Draggable Split Divider + 1-Tap Swap Left/Right Button -->
+        <LinearLayout
+            android:id="@+id/home_split_divider"
+            android:layout_width="34dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="10dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/home_split_swap"
+                style="@style/Widget.Cam.IconButton"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:contentDescription="@string/cockpit_swap_sides"
+                app:backgroundTint="@color/sunken"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_refresh"
+                app:iconSize="18dp" />
+
+            <View
+                android:id="@+id/home_split_grip"
+                android:layout_width="6dp"
+                android:layout_height="96dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_mod_pill_bar" />
+        </LinearLayout>
+
+        <!-- Embedded Media App Pane (YouTube / Spotify / YT Music / Web — No Driving Kickout) -->
+        <LinearLayout
+            android:id="@+id/home_media_pane"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="42"
+            android:background="@drawable/bg_mod_panel"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <!-- Row 1: Media App Selector Pills -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/home_media_youtube"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_mod_pill_bar"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="7dp"
+                        android:text="@string/cockpit_media_youtube"
+                        android:textAppearance="@style/TextAppearance.Cam.Caption"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/home_media_spotify"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_mod_pill_bar"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="7dp"
+                        android:text="@string/cockpit_media_spotify"
+                        android:textAppearance="@style/TextAppearance.Cam.Caption"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/home_media_ytmusic"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_mod_pill_bar"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="7dp"
+                        android:text="@string/cockpit_media_ytmusic"
+                        android:textAppearance="@style/TextAppearance.Cam.Caption"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/home_media_web"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_mod_pill_bar"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="7dp"
+                        android:text="@string/cockpit_media_web"
+                        android:textAppearance="@style/TextAppearance.Cam.Caption"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/home_media_open_app"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_mod_pill_bar"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="7dp"
+                        android:text="@string/cockpit_media_open_app"
+                        android:textAppearance="@style/TextAppearance.Cam.Micro"
+                        android:textColor="@color/energy_text" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- Row 2: Media Controls + Quick Split Ratio Presets + Passenger Mode -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_media_back"
+                    style="@style/Widget.Cam.IconButton"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:contentDescription="@string/browser_back"
+                    app:backgroundTint="@color/sunken"
+                    app:cornerRadius="17dp"
+                    app:icon="@drawable/ic_back"
+                    app:iconSize="18dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_media_reload"
+                    style="@style/Widget.Cam.IconButton"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@string/browser_reload"
+                    app:backgroundTint="@color/sunken"
+                    app:cornerRadius="17dp"
+                    app:icon="@drawable/ic_refresh"
+                    app:iconSize="18dp" />
+
+                <TextView
+                    android:id="@+id/home_split_50"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_mod_pill_bar"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/cockpit_split_ratio_50"
+                    android:textAppearance="@style/TextAppearance.Cam.Micro"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:id="@+id/home_split_60"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_mod_pill_bar"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/cockpit_split_ratio_60"
+                    android:textAppearance="@style/TextAppearance.Cam.Micro"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:id="@+id/home_split_70"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_mod_pill_bar"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/cockpit_split_ratio_70"
+                    android:textAppearance="@style/TextAppearance.Cam.Micro"
+                    android:textColor="@color/text_secondary" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/home_media_passenger"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_mod_pill_bar"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/cockpit_media_passenger_on"
+                    android:textAppearance="@style/TextAppearance.Cam.Micro"
+                    android:textColor="@color/nav_time" />
+            </LinearLayout>
+
+            <!-- Live Embedded WebView for YouTube / Spotify / YT Music / Web -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_surface_card">
+
+                <WebView
+                    android:id="@+id/home_media_web_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <FrameLayout
+                    android:id="@+id/home_media_full_holder"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/black"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Main 2-Column Body (Quick Controls + 4-Cam Dashcam Workspace — toggled by Bottom Dock) -->
     <LinearLayout
         android:id="@+id/home_body"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:visibility="gone">
 
         <!-- Left Column: Clock + Speed, Drive Recorder -->
         <LinearLayout
@@ -456,5 +822,145 @@
                     android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
+    </LinearLayout>
+
+    <!-- Persistent Bottom Cockpit Dock (7xMod Menus) + Compact 4-Wheel TPMS -->
+    <LinearLayout
+        android:id="@+id/home_bottom_dock"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_mod_panel"
+        android:elevation="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_dock_home"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/cockpit_dock_home"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_navigation" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_dock_quick"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/cockpit_dock_quick"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_interface" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_dock_camera"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/cockpit_dock_camera"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_camera" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_dock_rear"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/cockpit_dock_rear"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_rearview" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_dock_dim"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/cockpit_dock_dim"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_dim" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_dock_stargate"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/cockpit_dock_stargate"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_stargate" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_dock_settings"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/cockpit_dock_settings"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_settings" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Compact 4-Wheel TPMS Pill on the Right -->
+        <LinearLayout
+            android:id="@+id/home_tpms_box"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_mod_pill_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/cockpit_tpms_title"
+                    android:textAppearance="@style/TextAppearance.Cam.Micro"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cockpit_tpms_ok"
+                    android:textAppearance="@style/TextAppearance.Cam.Micro"
+                    android:textColor="@color/nav_time" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/home_tpms_values"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFeatureSettings="tnum"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/cockpit_tpms_ok"
+                android:textAppearance="@style/TextAppearance.Cam.Caption"
+                android:textColor="@color/text_primary" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

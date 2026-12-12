@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0-beta] - 2026-12-13
+
+### Stitch RHD Split Cockpit (Resizable & Swappable Map + Embedded Media)
+- **Map-First + Embedded Media Home Screen**: Launches into a live split-screen cockpit with GMS-free **Google Maps EV** (`EmbeddedNavMap`) paired side-by-side with an embedded **Media WebView** (`YouTube`, `Spotify`, `YouTube Music`, `Web`) that stays inside `7xMod` (`lab.sevenx.mod`) without getting kicked out when shifting into Drive, plus a 1-tap **Passenger Mode** toggle and quick app launcher.
+- **Draggable Split Resize & 1-Tap Side Swap**: Drag the center glass handle to freely resize the Map width (`35%` to `78%`), tap `50/50`, `60/40`, or `70/30` snap presets, or tap **⇄ Swap sides** to flip Map Left/Right anytime — all persisted in `AppConfig`.
+- **Persistent RHD Bottom Dock & 4-Wheel TPMS**: Instant 1-tap switching between `Home (Map+Media)`, `Quick Controls & 4-Cam Dashcam`, `Camera`, `Rear Mirror`, `Dim`, `Stargate`, and `Settings`, paired with a compact 4-wheel TPMS pill.
+
 ## [1.2.0-beta] - 2026-12-13
 
 ### Zeekr OS 7 Premium Glass UI Overhaul

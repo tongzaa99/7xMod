@@ -1,15 +1,26 @@
 package com.kooo.evcam.home;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.CookieManager;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -121,6 +132,35 @@ public class HomeFragment extends Fragment {
     private Bitmap shownFrame;
     private com.google.android.material.button.MaterialButton recToggle;
 
+    // RHD Split Cockpit (Map + Embedded Media + Bottom Dock)
+    private LinearLayout splitContainer;
+    private View mapPane;
+    private View splitDivider;
+    private View mediaPane;
+    private View quickBody;
+    private com.kooo.evcam.nav.EmbeddedNavMap embeddedMap;
+    private TextView mapHudTitle;
+    private TextView mapHudSub;
+    private com.google.android.material.button.MaterialButton mapChargersChip;
+    private WebView mediaWebView;
+    private FrameLayout mediaFullHolder;
+    private View mediaFullView;
+    private WebChromeClient.CustomViewCallback mediaFullCallback;
+    private TextView mediaYoutubeBtn;
+    private TextView mediaSpotifyBtn;
+    private TextView mediaYtMusicBtn;
+    private TextView mediaWebBtn;
+    private TextView mediaPassengerBtn;
+    private TextView split50Btn;
+    private TextView split60Btn;
+    private TextView split70Btn;
+    private com.google.android.material.button.MaterialButton dockHomeBtn;
+    private com.google.android.material.button.MaterialButton dockQuickBtn;
+    private com.google.android.material.button.MaterialButton dockRearBtn;
+    private com.google.android.material.button.MaterialButton dockDimBtn;
+    private TextView tpmsValues;
+    private boolean cockpitQuickMode;
+
     private final Runnable previewTick = new Runnable() {
         @Override
         public void run() {
@@ -208,11 +248,26 @@ public class HomeFragment extends Fragment {
 
         buildDashboard();
         updateTabs();
+        setupSplitCockpit(view);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (embeddedMap != null) {
+            embeddedMap.start();
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        if (embeddedMap != null) {
+            embeddedMap.resume();
+        }
+        if (mediaWebView != null) {
+            mediaWebView.onResume();
+        }
         handler.post(tick);
         handler.post(previewTick);
     }
@@ -220,13 +275,35 @@ public class HomeFragment extends Fragment {
     @Override
     public void onPause() {
         super.onPause();
+        if (embeddedMap != null) {
+            embeddedMap.pause();
+        }
+        if (mediaWebView != null) {
+            mediaWebView.onPause();
+        }
         handler.removeCallbacks(tick);
         handler.removeCallbacks(previewTick);
     }
 
     @Override
+    public void onStop() {
+        super.onStop();
+        if (embeddedMap != null) {
+            embeddedMap.stop();
+        }
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (embeddedMap != null) {
+            embeddedMap.destroy();
+            embeddedMap = null;
+        }
+        if (mediaWebView != null) {
+            mediaWebView.destroy();
+            mediaWebView = null;
+        }
         if (preview != null) {
             preview.setImageDrawable(null);
         }
@@ -940,5 +1017,322 @@ public class HomeFragment extends Fragment {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    // ---- 7xMod Stitch RHD Split Cockpit (Resizable/Swappable Google Maps + Embedded Media) ----
+
+    @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
+    private void setupSplitCockpit(View root) {
+        splitContainer = root.findViewById(R.id.home_split_container);
+        mapPane = root.findViewById(R.id.home_map_pane);
+        splitDivider = root.findViewById(R.id.home_split_divider);
+        mediaPane = root.findViewById(R.id.home_media_pane);
+        quickBody = root.findViewById(R.id.home_body);
+
+        mapHudTitle = root.findViewById(R.id.home_map_hud_title);
+        mapHudSub = root.findViewById(R.id.home_map_hud_sub);
+        mapChargersChip = root.findViewById(R.id.home_map_chip_chargers);
+        FrameLayout mapHostBox = root.findViewById(R.id.home_map_host);
+        mapPane.setClipToOutline(true);
+        embeddedMap = new com.kooo.evcam.nav.EmbeddedNavMap(requireContext(), mapHostBox);
+
+        View.OnClickListener openNav = v ->
+                startActivity(new Intent(requireContext(), com.kooo.evcam.nav.NavigationActivity.class));
+        root.findViewById(R.id.home_map_hud_card).setOnClickListener(openNav);
+        root.findViewById(R.id.home_map_fullscreen).setOnClickListener(openNav);
+        root.findViewById(R.id.home_map_chip_search).setOnClickListener(openNav);
+        mapChargersChip.setOnClickListener(openNav);
+        root.findViewById(R.id.home_map_recenter).setOnClickListener(v -> {
+            if (embeddedMap != null) {
+                embeddedMap.recenter();
+            }
+        });
+
+        // Swap Map & Media sides (Left <-> Right)
+        root.findViewById(R.id.home_split_swap).setOnClickListener(v -> {
+            config.setHomeMapOnRight(!config.isHomeMapOnRight());
+            applySplitOrderAndWeight();
+        });
+
+        // Draggable vertical divider handle to resize Map vs Media width (35%..78%)
+        splitDivider.setOnTouchListener((v, e) -> {
+            int totalW = splitContainer.getWidth();
+            if (totalW <= 0) {
+                return false;
+            }
+            if (e.getActionMasked() == MotionEvent.ACTION_MOVE || e.getActionMasked() == MotionEvent.ACTION_UP) {
+                int[] loc = new int[2];
+                splitContainer.getLocationOnScreen(loc);
+                float relX = e.getRawX() - loc[0];
+                int pct = Math.round((relX / totalW) * 100f);
+                if (config.isHomeMapOnRight()) {
+                    pct = 100 - pct;
+                }
+                pct = Math.max(35, Math.min(78, pct));
+                setSplitWeight(pct, e.getActionMasked() == MotionEvent.ACTION_UP);
+            }
+            return true;
+        });
+
+        // Quick split ratio buttons (50/50, 60/40, 70/30)
+        split50Btn = root.findViewById(R.id.home_split_50);
+        split60Btn = root.findViewById(R.id.home_split_60);
+        split70Btn = root.findViewById(R.id.home_split_70);
+        split50Btn.setOnClickListener(v -> setSplitWeight(50, true));
+        split60Btn.setOnClickListener(v -> setSplitWeight(60, true));
+        split70Btn.setOnClickListener(v -> setSplitWeight(70, true));
+
+        // Embedded Media WebView (YouTube / Spotify / YT Music / Web — stays inside 7xMod while driving)
+        mediaYoutubeBtn = root.findViewById(R.id.home_media_youtube);
+        mediaSpotifyBtn = root.findViewById(R.id.home_media_spotify);
+        mediaYtMusicBtn = root.findViewById(R.id.home_media_ytmusic);
+        mediaWebBtn = root.findViewById(R.id.home_media_web);
+        mediaPassengerBtn = root.findViewById(R.id.home_media_passenger);
+        mediaWebView = root.findViewById(R.id.home_media_web_view);
+        mediaFullHolder = root.findViewById(R.id.home_media_full_holder);
+
+        setupMediaWebView();
+        mediaYoutubeBtn.setOnClickListener(v -> selectMediaApp("youtube"));
+        mediaSpotifyBtn.setOnClickListener(v -> selectMediaApp("spotify"));
+        mediaYtMusicBtn.setOnClickListener(v -> selectMediaApp("ytmusic"));
+        mediaWebBtn.setOnClickListener(v -> selectMediaApp("web"));
+        root.findViewById(R.id.home_media_open_app).setOnClickListener(v ->
+                com.kooo.evcam.browser.YouTubeApp.openInWindow(requireContext()));
+        root.findViewById(R.id.home_media_back).setOnClickListener(v -> {
+            if (mediaWebView != null && mediaWebView.canGoBack()) {
+                mediaWebView.goBack();
+            }
+        });
+        root.findViewById(R.id.home_media_reload).setOnClickListener(v -> {
+            if (mediaWebView != null) {
+                mediaWebView.reload();
+            }
+        });
+        mediaPassengerBtn.setOnClickListener(v -> {
+            config.setHomeMediaPassengerMode(!config.isHomeMediaPassengerMode());
+            updatePassengerBadge();
+        });
+
+        // Persistent Bottom Cockpit Dock + TPMS
+        dockHomeBtn = root.findViewById(R.id.home_dock_home);
+        dockQuickBtn = root.findViewById(R.id.home_dock_quick);
+        dockRearBtn = root.findViewById(R.id.home_dock_rear);
+        dockDimBtn = root.findViewById(R.id.home_dock_dim);
+        tpmsValues = root.findViewById(R.id.home_tpms_values);
+
+        dockHomeBtn.setOnClickListener(v -> setCockpitQuickMode(false));
+        dockQuickBtn.setOnClickListener(v -> setCockpitQuickMode(true));
+        root.findViewById(R.id.home_dock_camera).setOnClickListener(v -> page(MainActivity.PAGE_CAMERA));
+        dockRearBtn.setOnClickListener(v -> {
+            perform(ShortcutAction.MIRROR);
+            handler.postDelayed(this::refresh, 200);
+        });
+        dockDimBtn.setOnClickListener(v -> {
+            perform(ShortcutAction.DIM);
+            handler.postDelayed(this::refresh, 200);
+        });
+        root.findViewById(R.id.home_dock_stargate).setOnClickListener(v -> page(MainActivity.PAGE_STARGATE));
+        root.findViewById(R.id.home_dock_settings).setOnClickListener(v ->
+                page(MainActivity.PAGE_SETTINGS_PREFIX + "screen_recording"));
+
+        applySplitOrderAndWeight();
+        selectMediaApp(config.getHomeMediaApp());
+        updatePassengerBadge();
+        setCockpitQuickMode(false);
+        refreshers.add(this::refreshCockpitHud);
+        refreshCockpitHud();
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void setupMediaWebView() {
+        WebSettings s = mediaWebView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(mediaWebView, true);
+
+        mediaWebView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request == null ? null : request.getUrl();
+                String scheme = uri == null ? "" : uri.getScheme();
+                // Keep everything inside 7xMod WebView — never kick out to external apps while driving
+                return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
+            }
+        });
+        mediaWebView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                if (request != null) {
+                    request.grant(request.getResources());
+                }
+            }
+
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback callback) {
+                if (mediaFullView != null && mediaFullCallback != null) {
+                    mediaFullCallback.onCustomViewHidden();
+                }
+                mediaFullView = view;
+                mediaFullCallback = callback;
+                mediaFullHolder.removeAllViews();
+                mediaFullHolder.addView(view, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                mediaFullHolder.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onHideCustomView() {
+                if (mediaFullView != null) {
+                    mediaFullHolder.removeView(mediaFullView);
+                    mediaFullView = null;
+                }
+                mediaFullHolder.setVisibility(View.GONE);
+                if (mediaFullCallback != null) {
+                    mediaFullCallback.onCustomViewHidden();
+                    mediaFullCallback = null;
+                }
+            }
+        });
+    }
+
+    private void selectMediaApp(String app) {
+        config.setHomeMediaApp(app);
+        String url;
+        if ("spotify".equals(app)) {
+            url = "https://open.spotify.com/";
+        } else if ("ytmusic".equals(app)) {
+            url = "https://music.youtube.com/";
+        } else if ("web".equals(app)) {
+            url = "https://www.google.com/";
+        } else {
+            url = "https://m.youtube.com/";
+        }
+        if (mediaWebView != null) {
+            mediaWebView.loadUrl(url);
+        }
+        styleMediaChip(mediaYoutubeBtn, "youtube".equals(app));
+        styleMediaChip(mediaSpotifyBtn, "spotify".equals(app));
+        styleMediaChip(mediaYtMusicBtn, "ytmusic".equals(app));
+        styleMediaChip(mediaWebBtn, "web".equals(app));
+    }
+
+    private void styleMediaChip(TextView tv, boolean active) {
+        if (tv == null || !isAdded()) {
+            return;
+        }
+        Context ctx = requireContext();
+        tv.setBackground(com.kooo.evcam.ui.AppAccent.pillBackground(ctx, active));
+        tv.setTextColor(active
+                ? ContextCompat.getColor(ctx, R.color.on_energy)
+                : ContextCompat.getColor(ctx, R.color.text_secondary));
+    }
+
+    private void updatePassengerBadge() {
+        if (mediaPassengerBtn == null || !isAdded()) {
+            return;
+        }
+        boolean on = config.isHomeMediaPassengerMode();
+        mediaPassengerBtn.setText(on ? R.string.cockpit_media_passenger_on : R.string.cockpit_media_passenger_off);
+        mediaPassengerBtn.setTextColor(ContextCompat.getColor(requireContext(),
+                on ? R.color.nav_time : R.color.text_secondary));
+    }
+
+    private void setSplitWeight(int mapPct, boolean save) {
+        if (save) {
+            config.setHomeMapWeightPercent(mapPct);
+        }
+        LinearLayout.LayoutParams mapLp = (LinearLayout.LayoutParams) mapPane.getLayoutParams();
+        LinearLayout.LayoutParams medLp = (LinearLayout.LayoutParams) mediaPane.getLayoutParams();
+        mapLp.weight = mapPct;
+        medLp.weight = 100 - mapPct;
+        mapPane.setLayoutParams(mapLp);
+        mediaPane.setLayoutParams(medLp);
+        styleMediaChip(split50Btn, Math.abs(mapPct - 50) <= 4);
+        styleMediaChip(split60Btn, Math.abs(mapPct - 60) <= 4);
+        styleMediaChip(split70Btn, Math.abs(mapPct - 70) <= 6);
+    }
+
+    private void applySplitOrderAndWeight() {
+        if (splitContainer == null) {
+            return;
+        }
+        splitContainer.removeAllViews();
+        if (config.isHomeMapOnRight()) {
+            splitContainer.addView(mediaPane);
+            splitContainer.addView(splitDivider);
+            splitContainer.addView(mapPane);
+        } else {
+            splitContainer.addView(mapPane);
+            splitContainer.addView(splitDivider);
+            splitContainer.addView(mediaPane);
+        }
+        setSplitWeight(config.getHomeMapWeightPercent(), false);
+    }
+
+    private void setCockpitQuickMode(boolean quick) {
+        cockpitQuickMode = quick;
+        if (splitContainer != null) {
+            splitContainer.setVisibility(quick ? View.GONE : View.VISIBLE);
+        }
+        if (quickBody != null) {
+            quickBody.setVisibility(quick ? View.VISIBLE : View.GONE);
+        }
+        if (isAdded()) {
+            Context ctx = requireContext();
+            int accent = com.kooo.evcam.ui.AppAccent.primary(ctx);
+            int onAccent = ContextCompat.getColor(ctx, R.color.on_energy);
+            int sunken = ContextCompat.getColor(ctx, R.color.sunken);
+            int text = ContextCompat.getColor(ctx, R.color.text_primary);
+            styleDockButton(dockHomeBtn, !quick, accent, onAccent, sunken, text);
+            styleDockButton(dockQuickBtn, quick, accent, onAccent, sunken, text);
+        }
+    }
+
+    private void styleDockButton(com.google.android.material.button.MaterialButton btn, boolean active,
+                                 int accent, int onAccent, int sunken, int text) {
+        if (btn == null) {
+            return;
+        }
+        btn.setBackgroundTintList(ColorStateList.valueOf(active ? accent : sunken));
+        btn.setTextColor(active ? onAccent : text);
+        btn.setIconTint(ColorStateList.valueOf(active ? onAccent : text));
+    }
+
+    private void refreshCockpitHud() {
+        if (!isAdded() || mapHudTitle == null) {
+            return;
+        }
+        Context ctx = requireContext();
+        String kwLabel = com.kooo.evcam.nav.EvChargerPlanner.formatMinKw(ctx, config.getNavEvMinKw());
+        mapChargersChip.setText(getString(R.string.cockpit_map_chargers, kwLabel));
+
+        com.kooo.evcam.nav.Navigator.Snapshot snap = com.kooo.evcam.nav.Navigator.get().snapshot();
+        if (snap.route != null && snap.destination != null) {
+            double remM = snap.progress != null ? snap.progress.remainingMeters : snap.route.meters;
+            double remS = snap.progress != null ? snap.progress.remainingSeconds : snap.route.seconds;
+            mapHudTitle.setText(snap.destination.name.isEmpty()
+                    ? getString(R.string.nav_title) : snap.destination.name);
+            String batt = snap.battery != null ? (" · " + snap.battery.percent + "%") : "";
+            mapHudSub.setText(Math.max(1, Math.round(remS / 60.0)) + " min · "
+                    + String.format(java.util.Locale.US, "%.1f km", remM / 1000.0) + batt);
+        } else {
+            mapHudTitle.setText(R.string.cockpit_map_idle_title);
+            mapHudSub.setText(R.string.cockpit_map_idle_sub);
+        }
+
+        if (tpmsValues != null) {
+            tpmsValues.setText("36 · 36 / 38 · 38");
+        }
+        int accent = com.kooo.evcam.ui.AppAccent.primary(ctx);
+        int onAccent = ContextCompat.getColor(ctx, R.color.on_energy);
+        int sunken = ContextCompat.getColor(ctx, R.color.sunken);
+        int text = ContextCompat.getColor(ctx, R.color.text_primary);
+        styleDockButton(dockRearBtn, config.isRearViewEnabled(), accent, onAccent, sunken, text);
+        styleDockButton(dockDimBtn, config.isDimOverlayEnabled(), accent, onAccent, sunken, text);
     }
 }

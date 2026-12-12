@@ -3509,4 +3509,49 @@ public class AppConfig {
     public void setNavCarColor(int color) {
         prefs.edit().putInt(KEY_NAV_CAR_COLOR, color).apply();
     }
+
+    // ---- 7xMod RHD Split Cockpit (Map + Embedded Media, resizable & swappable) ----
+
+    private static final String KEY_HOME_MAP_WEIGHT = "home_map_weight_pct";
+    private static final String KEY_HOME_MAP_RIGHT = "home_map_on_right";
+    private static final String KEY_HOME_MEDIA_APP = "home_media_app";
+    private static final String KEY_HOME_MEDIA_PASSENGER = "home_media_passenger";
+
+    /** Share of width given to the Map pane on the split Home screen (35..78%, default 58%). */
+    public int getHomeMapWeightPercent() {
+        int v = prefs.getInt(KEY_HOME_MAP_WEIGHT, 58);
+        return Math.max(35, Math.min(78, v));
+    }
+
+    public void setHomeMapWeightPercent(int pct) {
+        prefs.edit().putInt(KEY_HOME_MAP_WEIGHT, Math.max(35, Math.min(78, pct))).apply();
+    }
+
+    /** True when Map is placed on the right and Media on the left; false (default RHD) = Map left, Media right. */
+    public boolean isHomeMapOnRight() {
+        return prefs.getBoolean(KEY_HOME_MAP_RIGHT, false);
+    }
+
+    public void setHomeMapOnRight(boolean onRight) {
+        prefs.edit().putBoolean(KEY_HOME_MAP_RIGHT, onRight).apply();
+    }
+
+    /** Active embedded media source on the Home split screen: youtube, spotify, ytmusic, web. */
+    public String getHomeMediaApp() {
+        String v = prefs.getString(KEY_HOME_MEDIA_APP, "youtube");
+        return v == null || v.isEmpty() ? "youtube" : v;
+    }
+
+    public void setHomeMediaApp(String app) {
+        prefs.edit().putString(KEY_HOME_MEDIA_APP, app == null || app.isEmpty() ? "youtube" : app).apply();
+    }
+
+    /** Passenger mode for embedded Home media WebView (keeps video visible while moving in D). */
+    public boolean isHomeMediaPassengerMode() {
+        return prefs.getBoolean(KEY_HOME_MEDIA_PASSENGER, true);
+    }
+
+    public void setHomeMediaPassengerMode(boolean on) {
+        prefs.edit().putBoolean(KEY_HOME_MEDIA_PASSENGER, on).apply();
+    }
 }
