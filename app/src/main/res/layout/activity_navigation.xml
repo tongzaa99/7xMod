@@ -159,17 +159,17 @@
             android:layout_marginTop="6dp" />
     </LinearLayout>
 
-    <!-- the trip: where to, how long, battery at arrival, Start / End -->
+    <!-- the trip: where to, how long, battery at arrival, EV chargers, Start / End -->
     <LinearLayout
         android:id="@+id/nav_sheet"
-        android:layout_width="520dp"
+        android:layout_width="536dp"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
-        android:layout_margin="16dp"
+        android:layout_margin="18dp"
         android:background="@drawable/bg_nav_card"
-        android:elevation="6dp"
+        android:elevation="10dp"
         android:orientation="vertical"
-        android:padding="22dp">
+        android:padding="24dp">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

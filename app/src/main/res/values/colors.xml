@@ -5,14 +5,14 @@
   下面的旧名字全部指向语义色，是为了不动几十个布局就把整套换掉。
 -->
 <resources>
-    <!-- 语义色 -->
-    <color name="bg">#FFF2F2F3</color>  <!-- 整屏底色：不带蓝，近白 / 近黑 -->
-    <color name="surface">#FFFAFAFB</color>  <!-- 承载内容的面（夜间是中灰卡片，和系统一致） -->
-    <color name="sunken">#FFE6E6E8</color>  <!-- 次级按钮、选中项的中性灰块 -->
-    <color name="line">#FFDDDDE0</color>  <!-- 1px 分隔线 -->
-    <color name="text_primary">#FF2A2B2E</color>  <!-- 正文：不用纯黑 / 纯白 -->
-    <color name="text_secondary">#FF76787D</color>  <!-- 说明、状态 -->
-    <color name="text_tertiary">#FF9EA0A5</color>  <!-- 最弱一级 -->
+    <!-- 语义色 (Zeekr OS 7 Premium Frosted Glass - Day) -->
+    <color name="bg">#FFEEF1F6</color>
+    <color name="surface">#FFFAFBFE</color>
+    <color name="sunken">#FFE4E8F0</color>
+    <color name="line">#FFD2D9E5</color>
+    <color name="text_primary">#FF141821</color>
+    <color name="text_secondary">#FF5B6577</color>
+    <color name="text_tertiary">#FF8C95A6</color>
     <color name="energy">#FFF0622D</color>  <!-- 能量色 = 极氪橙：开关、指示、选中下划线 -->
     <color name="energy_text">#FFC9491A</color>  <!-- 橙色文字用它；实心按钮一律用 energy -->
     <color name="energy_quiet">#FFFDEDE6</color>  <!-- 橙色的淡底 -->

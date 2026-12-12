@@ -86,14 +86,16 @@ public final class AppAccent {
     }
 
     public static Drawable cardBackground(Context context, boolean active) {
-        GradientDrawable d = new GradientDrawable();
+        int surface = ContextCompat.getColor(context, R.color.surface);
+        int deep = ContextCompat.getColor(context, R.color.preview_frame_background);
+        GradientDrawable d = active
+                ? new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{quiet(context), surface})
+                : new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{surface, deep});
         d.setShape(GradientDrawable.RECTANGLE);
         d.setCornerRadius(context.getResources().getDimension(R.dimen.corner_radius));
         if (active) {
-            d.setColor(quiet(context));
             d.setStroke(dp(context, 2), primary(context));
         } else {
-            d.setColor(ContextCompat.getColor(context, R.color.surface));
             d.setStroke(dp(context, 1), ContextCompat.getColor(context, R.color.line));
         }
         return d;
@@ -102,7 +104,7 @@ public final class AppAccent {
     public static Drawable pillBackground(Context context, boolean active) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
-        d.setCornerRadius(dp(context, 10));
+        d.setCornerRadius(dp(context, 14));
         d.setColor(active ? primary(context) : Color.TRANSPARENT);
         return d;
     }
@@ -110,7 +112,7 @@ public final class AppAccent {
     public static Drawable railBackground(Context context, boolean active) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
-        d.setCornerRadius(dp(context, 16));
+        d.setCornerRadius(dp(context, 18));
         d.setColor(active ? primary(context) : Color.TRANSPARENT);
         return d;
     }

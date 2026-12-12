@@ -17,18 +17,19 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="16dp">
 
-    <!-- Top Vehicle Telemetry Status Strip -->
+    <!-- Top Vehicle Telemetry Glass Status Strip -->
     <LinearLayout
         android:id="@+id/home_status_bar"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginBottom="12dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="14dp"
         android:background="@drawable/bg_mod_panel"
+        android:elevation="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="18dp">
+        android:paddingHorizontal="20dp">
 
         <TextView
             android:id="@+id/home_status_gear"
@@ -104,18 +105,19 @@
         <!-- Left Column: Clock + Speed, Drive Recorder -->
         <LinearLayout
             android:id="@+id/home_widgets"
-            android:layout_width="360dp"
+            android:layout_width="372dp"
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <!-- Clock + Live Speed Card -->
+            <!-- Clock + Live Speed Glass Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_mod_panel"
+                android:elevation="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="20dp">
+                android:padding="22dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -181,18 +183,19 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Drive Recorder Card -->
+            <!-- Drive Recorder Glass Card -->
             <LinearLayout
                 android:id="@+id/home_rec_card"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_mod_panel"
                 android:clickable="true"
+                android:elevation="2dp"
                 android:focusable="true"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="22dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -358,8 +361,8 @@
                 <LinearLayout
                     android:id="@+id/home_wide_row"
                     android:layout_width="match_parent"
-                    android:layout_height="112dp"
-                    android:layout_marginTop="12dp"
+                    android:layout_height="118dp"
+                    android:layout_marginTop="14dp"
                     android:orientation="horizontal" />
 
                 <!-- Section 3: Category Filter Pill Bar -->

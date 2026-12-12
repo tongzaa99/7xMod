@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Navigation: the next-turn banner, deep green so it reads at a glance over the map -->
+<!-- Navigation: emerald-glass turn banner with subtle glass rim -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/nav_guidance" />
-    <corners android:radius="20dp" />
+    <gradient
+        android:angle="315"
+        android:startColor="@color/nav_guidance"
+        android:endColor="#FF093E30" />
+    <stroke android:width="1dp" android:color="#4034D399" />
+    <corners android:radius="24dp" />
 </shape>

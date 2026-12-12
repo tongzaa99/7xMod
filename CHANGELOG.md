@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0-beta] - 2026-12-13
+
+### Zeekr OS 7 Premium Glass UI Overhaul
+- **Unified Obsidian & Alabaster Glass design system**: Upgraded day/night color tokens (`colors.xml`, `values-night/colors.xml`), shared glass cards, rounded-square icon wells, subtle titanium hairline borders, and runtime `AppAccent` glass gradients across every screen (Home, Navigation, Camera, Stargate Studio, Settings, and Dialogs).
+- **Refined Home cockpit & Navigation glass sheets**: Improved telemetry bar elevation, left cockpit clock/recorder balance, wider Navigation/Parking highlight row, and translucent smoked-glass Google Maps EV trip & turn banners.
+- **Matching Web Simulator overhaul**: Updated the interactive simulator to the exact Zeekr OS 7 Premium Glass visual system (both Night Obsidian Glass and Day Frosted Glass).
+
 ## [1.1.0-beta] - 2026-12-12
 
 ### Smart EV Google Maps & kW Charging Planner
