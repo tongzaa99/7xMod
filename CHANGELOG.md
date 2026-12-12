@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.2-beta] - 2026-12-13
+
+### Unified Bottom Cockpit Dock across Camera & Stargate
+- **Shared Stitch RHD Bottom Dock & 4-Wheel TPMS (`view_cockpit_dock.xml` / `CockpitDock.java`)**: Added the exact same centered icon-over-label Bottom Dock (`Home`, `Quick`, `Camera`, `Rear`, `Dim`, `Stargate`, `Settings`) and 4-wheel TPMS indicator to both the Camera views (`activity_main_zeekr_7x.xml`, `activity_main_zeekr_7x_multi.xml`) and Stargate Studio (`fragment_stargate_library.xml`).
+- **Matching Web Simulator polish**: Unified Top Bar + Bottom Dock across all pages, removed redundant Back to Home button in Settings, and added in-app 7xMod GitHub Releases update check inside System settings.
+
 ## [1.3.1-beta] - 2026-12-13
 
 ### Pure Stitch RHD Cockpit (Legacy SideRail & Stripes Removed)

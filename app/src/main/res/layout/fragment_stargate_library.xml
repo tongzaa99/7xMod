@@ -224,4 +224,6 @@
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+
+    <include layout="@layout/view_cockpit_dock" />
 </LinearLayout>

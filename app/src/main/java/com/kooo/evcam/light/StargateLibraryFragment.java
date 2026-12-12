@@ -110,6 +110,7 @@ public class StargateLibraryFragment extends Fragment {
                 ((MainActivity) getActivity()).openPage(MainActivity.PAGE_HOME);
             }
         });
+        com.kooo.evcam.home.CockpitDock.bind(view, getActivity(), "stargate");
         MaterialButton phoneQr = view.findViewById(R.id.sl_phone_qr);
         phoneQr.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
                 com.kooo.evcam.ui.AppAccent.primary(requireContext())));

@@ -532,6 +532,7 @@ public class MainActivity extends AppCompatActivity implements com.kooo.evcam.ho
         }
 
         setContentView(layoutId);
+        com.kooo.evcam.home.CockpitDock.bind(findViewById(R.id.main), this, "camera");
     }
 
     private void setupStatusBar() {
