@@ -203,6 +203,18 @@
                     app:icon="@drawable/ic_flash" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_map_chip_pugev"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:elevation="6dp"
+                    android:text="@string/cockpit_map_pugev"
+                    app:backgroundTint="@color/surface"
+                    app:cornerRadius="24dp"
+                    app:icon="@drawable/ic_automation_battery" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/home_map_chip_search"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"

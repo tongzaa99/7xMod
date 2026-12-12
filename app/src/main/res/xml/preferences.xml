@@ -722,6 +722,43 @@
             app:showSeekBarValue="true" />
     </PreferenceScreen>
 
+    <!-- ==================== Navigation & Maps ==================== -->
+    <PreferenceScreen
+        android:key="screen_navigation"
+        android:title="@string/set_section_navigation">
+
+        <Preference
+            android:key="pref_nav_provider_status"
+            android:title="@string/pref_nav_status_title"
+            android:summary="@string/pref_nav_status_free" />
+
+        <Preference
+            android:key="pref_nav_google_api_key"
+            android:title="@string/nav_api_key_title"
+            android:summary="@string/pref_nav_api_key_summary" />
+
+        <SwitchPreferenceCompat
+            android:key="pref_nav_google_map_enable"
+            android:title="@string/nav_google_map_switch"
+            android:summary="@string/pref_nav_google_enable_summary" />
+
+        <Preference
+            android:key="pref_nav_ev_pack"
+            android:title="@string/nav_ev_pack_label" />
+
+        <Preference
+            android:key="pref_nav_ev_min_kw"
+            android:title="@string/pref_nav_min_kw_title" />
+
+        <SwitchPreferenceCompat
+            android:key="pref_nav_hud_enable"
+            android:title="@string/nav_hud_switch" />
+
+        <SwitchPreferenceCompat
+            android:key="pref_nav_hud_map"
+            android:title="@string/nav_hud_map_switch" />
+    </PreferenceScreen>
+
     <!-- ==================== 界面 ==================== -->
     <PreferenceScreen
         android:key="screen_interface"

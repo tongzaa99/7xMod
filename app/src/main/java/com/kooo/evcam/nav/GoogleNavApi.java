@@ -57,14 +57,11 @@ public final class GoogleNavApi {
         return !apiKey(context).isEmpty();
     }
 
-    /** Use Google for routing, search, and GMS-free tiles whenever enabled and a Google key exists (or TomTom key is empty). */
+    /** Use Google Maps (tiles, routing, EV charger search) when the user has entered a Google API key and enabled it. */
     public static boolean useGoogle(Context context) {
         AppConfig cfg = new AppConfig(context);
         String gKey = cfg.getNavGoogleApiKey();
-        if (gKey.isEmpty()) {
-            return false;
-        }
-        return cfg.isNavGoogleMapEnabled() || cfg.getNavTomTomApiKey().isEmpty();
+        return !gKey.isEmpty() && cfg.isNavGoogleMapEnabled();
     }
 
     // ================================================================= GMS-Free MapLibre Tiles

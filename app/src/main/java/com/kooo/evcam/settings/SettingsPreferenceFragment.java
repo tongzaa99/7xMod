@@ -109,6 +109,7 @@ public class SettingsPreferenceFragment extends PreferenceFragmentCompat {
         bindSidePopup();
         bindFloating();
         bindDim();
+        bindNavigation();
         bindInterface();
         bindSystem();
         // 开发者选项分区：没开时不接线。左栏已经把整块拿掉了；万一是直接跳进来的，点了也不起作用 ——
@@ -1170,6 +1171,83 @@ public class SettingsPreferenceFragment extends PreferenceFragmentCompat {
                     appConfig.setLanguageMode(value);
                     Languages.apply(requireContext(), value);
                 });
+    }
+
+    // ------------------------------------------------------------------ Navigation & Maps
+
+    private void bindNavigation() {
+        Preference statusPref = findPreference("pref_nav_provider_status");
+        Preference keyPref = findPreference("pref_nav_google_api_key");
+        SwitchPreferenceCompat googleToggle = findPreference("pref_nav_google_map_enable");
+        Preference packPref = findPreference("pref_nav_ev_pack");
+        Preference kwPref = findPreference("pref_nav_ev_min_kw");
+
+        Runnable refreshNavPrefs = () -> {
+            boolean hasKey = !appConfig.getNavGoogleApiKey().isEmpty();
+            boolean useGoogle = hasKey && appConfig.isNavGoogleMapEnabled();
+            if (statusPref != null) {
+                statusPref.setSummary(useGoogle ? R.string.pref_nav_status_google : R.string.pref_nav_status_free);
+            }
+            if (keyPref != null) {
+                if (hasKey) {
+                    String raw = appConfig.getNavGoogleApiKey();
+                    String tail = raw.length() > 6 ? raw.substring(raw.length() - 6) : raw;
+                    keyPref.setSummary(getString(R.string.pref_nav_api_key_set, tail));
+                } else {
+                    keyPref.setSummary(R.string.pref_nav_api_key_summary);
+                }
+            }
+            if (googleToggle != null) {
+                googleToggle.setChecked(appConfig.isNavGoogleMapEnabled());
+            }
+            if (packPref != null) {
+                packPref.setSummary(appConfig.getNavEvPackKwh() == 100
+                        ? R.string.nav_ev_pack_100 : R.string.nav_ev_pack_75);
+            }
+            if (kwPref != null) {
+                kwPref.setSummary(com.kooo.evcam.nav.EvChargerPlanner.formatMinKw(
+                        requireContext(), appConfig.getNavEvMinKw()));
+            }
+        };
+
+        if (keyPref != null) {
+            keyPref.setOnPreferenceClickListener(p -> {
+                com.kooo.evcam.nav.NavSettings.showApiKeyDialog(requireActivity(), appConfig, refreshNavPrefs);
+                return true;
+            });
+        }
+        if (googleToggle != null) {
+            googleToggle.setOnPreferenceChangeListener((p, val) -> {
+                appConfig.setNavGoogleMapEnabled((Boolean) val);
+                refreshNavPrefs.run();
+                return true;
+            });
+        }
+        if (packPref != null) {
+            packPref.setOnPreferenceClickListener(p -> {
+                int next = appConfig.getNavEvPackKwh() == 100 ? 75 : 100;
+                appConfig.setNavEvPackKwh(next);
+                refreshNavPrefs.run();
+                return true;
+            });
+        }
+        if (kwPref != null) {
+            kwPref.setOnPreferenceClickListener(p -> {
+                com.kooo.evcam.nav.NavSettings.showCustomKwDialog(requireActivity(), appConfig, refreshNavPrefs);
+                return true;
+            });
+        }
+        bindSwitch("pref_nav_hud_enable", appConfig.isNavHudEnabled(),
+                value -> {
+                    appConfig.setNavHudEnabled(value);
+                    com.kooo.evcam.nav.Navigator.get().relayoutHud();
+                });
+        bindSwitch("pref_nav_hud_map", appConfig.isNavHudMapEnabled(),
+                value -> {
+                    appConfig.setNavHudMapEnabled(value);
+                    com.kooo.evcam.nav.Navigator.get().relayoutHud();
+                });
+        refreshNavPrefs.run();
     }
 
     // ------------------------------------------------------------------ 界面

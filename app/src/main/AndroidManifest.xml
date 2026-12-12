@@ -118,6 +118,8 @@
     <queries>
         <!-- Stargate Studio paints the light curtain through the car's light show service -->
         <package android:name="com.zeekr.swe.lightshow" />
+        <!-- PugEV Thailand real-time EV charger status app -->
+        <package android:name="nuttapol.rou.pugev" />
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>

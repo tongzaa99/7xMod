@@ -26,7 +26,7 @@ import com.kooo.evcam.trip.Trip;
  * The navigation settings, wired to {@link AppConfig}: the same box in the full screen's dialog and
  * in the floating panel ({@link NavFloatSettings}). What only the full screen can do stays there.
  */
-final class NavSettings {
+public final class NavSettings {
 
     /** Where the box is shown: what to redraw when a setting changes. */
     interface Host {
@@ -167,7 +167,7 @@ final class NavSettings {
         return MapHost.googleBroken(context) ? R.string.nav_google_map_broken : R.string.nav_google_map_missing;
     }
 
-    static void showApiKeyDialog(Context context, AppConfig config, Runnable onSaved) {
+    public static void showApiKeyDialog(Context context, AppConfig config, Runnable onSaved) {
         float d = context.getResources().getDisplayMetrics().density;
         int pad = Math.round(20 * d);
         LinearLayout box = new LinearLayout(context);
@@ -197,7 +197,11 @@ final class NavSettings {
                 .setTitle(R.string.nav_api_key_title)
                 .setView(box)
                 .setPositiveButton(android.R.string.ok, (dlg, which) -> {
-                    config.setNavGoogleApiKey(input.getText().toString().trim());
+                    String entered = input.getText().toString().trim();
+                    config.setNavGoogleApiKey(entered);
+                    if (!entered.isEmpty()) {
+                        config.setNavGoogleMapEnabled(true);
+                    }
                     Toast.makeText(context, R.string.nav_api_key_saved, Toast.LENGTH_SHORT).show();
                     if (onSaved != null) {
                         onSaved.run();
@@ -207,7 +211,7 @@ final class NavSettings {
                 .show();
     }
 
-    static void showCustomKwDialog(Context context, AppConfig config, Runnable onSaved) {
+    public static void showCustomKwDialog(Context context, AppConfig config, Runnable onSaved) {
         float d = context.getResources().getDisplayMetrics().density;
         int pad = Math.round(20 * d);
         LinearLayout box = new LinearLayout(context);

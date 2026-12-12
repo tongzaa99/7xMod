@@ -2039,7 +2039,7 @@
     <!-- Navigation -->
     <string name="nav_guide_running">กำลังนำทาง: อัปเดตตำแหน่งของคุณอยู่</string>
     <string name="nav_title">นำทาง</string>
-    <string name="home_card_nav_sub">นำทางด้วย TomTom</string>
+    <string name="home_card_nav_sub">แผนที่ฟรี (OpenStreetMap)</string>
     <string name="nav_search_hint">ค้นหาสถานที่</string>
     <string name="nav_searching">กำลังค้นหา…</string>
     <string name="nav_no_results">ไม่พบสถานที่</string>
@@ -2100,9 +2100,9 @@
     <string name="nav_section_map">แผนที่</string>
     <string name="nav_google_map_switch">ใช้แผนที่ Google เมื่อใช้ได้</string>
     <string name="nav_google_map_on">พบ Google Play services หรือ microG: ใช้แผนที่ของ Google มีผลเมื่อเปิดแผนที่ครั้งถัดไป</string>
-    <string name="nav_google_map_missing">ไม่พบ Google Play services หรือ microG (หรือแอปนี้ไม่มีคีย์ Google): ใช้แผนที่ของ TomTom</string>
-    <string name="nav_google_map_broken">แผนที่ Google ใช้กับ Play services / microG รุ่นนี้ไม่ได้ จึงใช้แผนที่ของ TomTom จะลองใหม่หลังอัปเดต หรือปิดแล้วเปิดสวิตช์นี้</string>
-    <string name="nav_google_map_off">ใช้แผนที่ของ TomTom มีผลเมื่อเปิดแผนที่ครั้งถัดไป</string>
+    <string name="nav_google_map_missing">ยังไม่ได้ใส่คีย์ Google Maps: กำลังใช้แผนที่ฟรี (OpenStreetMap) ใส่คีย์ในตั้งค่า → ระบบนำทาง เพื่ออัปเกรด</string>
+    <string name="nav_google_map_broken">โหลดแผนที่ Google ไม่สำเร็จ จึงสลับใช้แผนที่ฟรี (OpenStreetMap) ปิดแล้วเปิดสวิตช์นี้เพื่อลองใหม่</string>
+    <string name="nav_google_map_off">ใช้แผนที่ฟรี (OpenStreetMap) มีผลเมื่อเปิดแผนที่ครั้งถัดไป</string>
     <string name="nav_section_iphone">iPhone</string>
     <string name="nav_map_colours">สีแผนที่</string>
     <string name="nav_scheme_auto">ตามหน้าจอ</string>
@@ -2601,6 +2601,9 @@
     <string name="cockpit_map_fullscreen">เต็มจอ</string>
     <string name="cockpit_map_search">ค้นหาเส้นทาง</string>
     <string name="cockpit_map_chargers">จุดชาร์จ 800V (%1$s)</string>
+    <string name="cockpit_map_pugev">PugEV สด</string>
+    <string name="cockpit_pugev_opening">กำลังเปิดแอป PugEV…</string>
+    <string name="cockpit_pugev_fallback">ยังไม่ได้ติดตั้งแอป PugEV — เปิดเว็บ pugev.com แทน</string>
     <string name="cockpit_map_idle_title">Google Maps EV พร้อมนำทาง</string>
     <string name="cockpit_map_idle_sub">แตะค้นหาเส้นทาง หรือตั้งค่า API Key ในหน้านำทาง</string>
     <string name="cockpit_media_youtube">YouTube</string>
@@ -2615,4 +2618,14 @@
     <string name="cockpit_split_ratio_50">50/50</string>
     <string name="cockpit_split_ratio_60">60/40</string>
     <string name="cockpit_split_ratio_70">70/30</string>
+
+    <!-- Navigation section in Settings (BYOK Google Maps upgrade) -->
+    <string name="set_section_navigation">ระบบนำทาง</string>
+    <string name="pref_nav_status_title">โหมดแผนที่ที่ใช้งานอยู่</string>
+    <string name="pref_nav_status_free">แผนที่ฟรี (OpenStreetMap) — ใช้งานได้ทันทีไม่ต้องใส่คีย์</string>
+    <string name="pref_nav_status_google">อัปเกรดแล้ว: Google Maps EV (จราจรสด + ค้นหาจุดชาร์จ EV)</string>
+    <string name="pref_nav_api_key_summary">ตัวเลือกเสริม: ใส่ Google Maps Platform API Key ของคุณเองเพื่ออัปเกรด</string>
+    <string name="pref_nav_api_key_set">ตั้งค่าคีย์แล้ว (ลงท้าย …%1$s) — แตะเพื่อแก้ไขหรือลบ</string>
+    <string name="pref_nav_google_enable_summary">ใช้ Google Maps เมื่อมีคีย์ หากไม่มีคีย์จะสลับเป็นแผนที่ฟรีให้อัตโนมัติ</string>
+    <string name="pref_nav_min_kw_title">กรองกำลังไฟสถานีชาร์จขั้นต่ำ (kW)</string>
 </resources>

@@ -2068,7 +2068,7 @@ Then reopen this app.</string>
     <!-- Navigation -->
     <string name="nav_guide_running">Guiding: keeps your position up to date</string>
     <string name="nav_title">Navigation</string>
-    <string name="home_card_nav_sub">Turn-by-turn with TomTom</string>
+    <string name="home_card_nav_sub">Free Map (OpenStreetMap)</string>
     <string name="nav_search_hint">Search places</string>
     <string name="nav_searching">Searching…</string>
     <string name="nav_no_results">Nothing found</string>
@@ -2130,9 +2130,9 @@ Then reopen this app.</string>
     <string name="nav_section_map">Map</string>
     <string name="nav_google_map_switch">Google map when available</string>
     <string name="nav_google_map_on">Google Play services or microG found: the map is Google\'s. Takes effect the next time the map opens.</string>
-    <string name="nav_google_map_missing">No Google Play services or microG (or no Google key in this build): the map is TomTom\'s.</string>
-    <string name="nav_google_map_broken">Google\'s map failed with this Play services / microG, so the map is TomTom\'s. It is tried again after an update, or turn this off and on.</string>
-    <string name="nav_google_map_off">The map is TomTom\'s. Takes effect the next time the map opens.</string>
+    <string name="nav_google_map_missing">No Google API key set: using Free Map (OpenStreetMap). Add your Google Maps API key in Navigation Settings to upgrade.</string>
+    <string name="nav_google_map_broken">Google\'s map failed to load, so Free Map (OpenStreetMap) is active. Turn this off and on to retry.</string>
+    <string name="nav_google_map_off">Using Free Map (OpenStreetMap). Takes effect the next time the map opens.</string>
     <string name="nav_section_iphone">iPhone</string>
     <string name="nav_map_colours">Map colours</string>
     <string name="nav_scheme_auto">Follow screen</string>
@@ -2626,6 +2626,9 @@ Then reopen this app.</string>
     <string name="cockpit_map_fullscreen">Full map</string>
     <string name="cockpit_map_search">Search route</string>
     <string name="cockpit_map_chargers">800V Chargers (%1$s)</string>
+    <string name="cockpit_map_pugev">PugEV Live</string>
+    <string name="cockpit_pugev_opening">Opening PugEV…</string>
+    <string name="cockpit_pugev_fallback">PugEV app not installed — opening pugev.com</string>
     <string name="cockpit_map_idle_title">Google Maps EV ready</string>
     <string name="cockpit_map_idle_sub">Tap Search route or add API key in Navigation Settings</string>
     <string name="cockpit_media_youtube">YouTube</string>
@@ -2640,4 +2643,14 @@ Then reopen this app.</string>
     <string name="cockpit_split_ratio_50">50/50</string>
     <string name="cockpit_split_ratio_60">60/40</string>
     <string name="cockpit_split_ratio_70">70/30</string>
+
+    <!-- Navigation section in Settings (BYOK Google Maps upgrade) -->
+    <string name="set_section_navigation">Navigation</string>
+    <string name="pref_nav_status_title">Active map mode</string>
+    <string name="pref_nav_status_free">Free Map (OpenStreetMap) — no API key required</string>
+    <string name="pref_nav_status_google">Upgraded: Google Maps EV (live traffic &amp; charger search)</string>
+    <string name="pref_nav_api_key_summary">Optional: enter your own Google Maps Platform API key to upgrade</string>
+    <string name="pref_nav_api_key_set">Configured (ending in …%1$s) — tap to edit or clear</string>
+    <string name="pref_nav_google_enable_summary">Use Google Maps when an API key is configured; otherwise falls back to Free Map</string>
+    <string name="pref_nav_min_kw_title">Minimum EV charger power (kW)</string>
 </resources>

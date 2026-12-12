@@ -17,14 +17,14 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 /**
- * The map engine, MapLibre, built into the app: it draws TomTom's map itself, so the map looks and
- * behaves the same on every head unit, with or without Play services. Incidents (accidents, road
- * works, closures) come as a layer of TomTom's map style.
+ * The map engine, MapLibre, built into the app: draws Google Maps when the user supplies a Google
+ * Maps API key, and falls back to free OpenStreetMap vector tiles (zero API key required) so every
+ * head unit has a working map out of the box, with or without Play services.
  */
 final class NavMap {
 
-    private static final String STYLE = "https://api.tomtom.com/maps/orbis/assets/styles/0.*/style?apiVersion=1"
-            + "&map=basic_street-%1$s-driving&trafficIncidents=incidents_%1$s";
+    private static final String FREE_STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty";
+    private static final String FREE_STYLE_DARK = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
     /**
      * How much bigger than the map's own size it is drawn, everything together (roads, lanes,
      * buildings, labels, the route). A head unit is far wider in dp than a phone, so at 1 the same
@@ -58,20 +58,11 @@ final class NavMap {
     }
 
     static String styleUrl(boolean dark) {
-        return String.format(java.util.Locale.US, STYLE, dark ? "dark" : "light");
+        return dark ? FREE_STYLE_DARK : FREE_STYLE_LIGHT;
     }
 
-    /** Every call to TomTom carries the key, including the map's tiles that its style names. */
+    /** Pass-through interceptor (no TomTom key needed; Google tiles use their own session key). */
     static Response withKey(Interceptor.Chain chain) throws IOException {
-        Request request = chain.request();
-        HttpUrl url = request.url();
-        if (url.host().endsWith("tomtom.com") && url.queryParameter("key") == null) {
-            String key = appContext != null
-                    ? new com.kooo.evcam.AppConfig(appContext).getNavTomTomApiKey()
-                    : BuildConfig.TOMTOM_API_KEY;
-            url = url.newBuilder().addQueryParameter("key", key).build();
-            request = request.newBuilder().url(url).build();
-        }
-        return chain.proceed(request);
+        return chain.proceed(chain.request());
     }
 }

@@ -142,6 +142,8 @@ public class HomeFragment extends Fragment {
     private TextView mapHudTitle;
     private TextView mapHudSub;
     private com.google.android.material.button.MaterialButton mapChargersChip;
+    private com.google.android.material.button.MaterialButton mapExpandBtn;
+    private boolean mapExpanded;
     private WebView mediaWebView;
     private FrameLayout mediaFullHolder;
     private View mediaFullView;
@@ -1038,10 +1040,14 @@ public class HomeFragment extends Fragment {
 
         View.OnClickListener openNav = v ->
                 startActivity(new Intent(requireContext(), com.kooo.evcam.nav.NavigationActivity.class));
-        root.findViewById(R.id.home_map_hud_card).setOnClickListener(openNav);
-        root.findViewById(R.id.home_map_fullscreen).setOnClickListener(openNav);
+        mapExpandBtn = root.findViewById(R.id.home_map_fullscreen);
+        mapExpandBtn.setOnClickListener(v -> toggleMapExpand());
         root.findViewById(R.id.home_map_chip_search).setOnClickListener(openNav);
         mapChargersChip.setOnClickListener(openNav);
+        View pugevChip = root.findViewById(R.id.home_map_chip_pugev);
+        if (pugevChip != null) {
+            pugevChip.setOnClickListener(v -> openPugEv());
+        }
         root.findViewById(R.id.home_map_recenter).setOnClickListener(v -> {
             if (embeddedMap != null) {
                 embeddedMap.recenter();
@@ -1141,6 +1147,22 @@ public class HomeFragment extends Fragment {
         setCockpitQuickMode(false);
         refreshers.add(this::refreshCockpitHud);
         refreshCockpitHud();
+    }
+
+    private void openPugEv() {
+        Context ctx = requireContext();
+        Intent launch = ctx.getPackageManager().getLaunchIntentForPackage("nuttapol.rou.pugev");
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            com.kooo.evcam.ui.Notice.makeText(ctx, R.string.cockpit_pugev_opening, Toast.LENGTH_SHORT).show();
+            startActivity(launch);
+            return;
+        }
+        com.kooo.evcam.ui.Notice.makeText(ctx, R.string.cockpit_pugev_fallback, Toast.LENGTH_LONG).show();
+        if (mediaWebView != null) {
+            selectMediaApp("web");
+            mediaWebView.loadUrl("https://www.pugev.com");
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -1257,6 +1279,25 @@ public class HomeFragment extends Fragment {
         styleMediaChip(split70Btn, Math.abs(mapPct - 70) <= 6);
     }
 
+    private void toggleMapExpand() {
+        mapExpanded = !mapExpanded;
+        applyMapExpandState();
+    }
+
+    private void applyMapExpandState() {
+        if (mapPane == null || mediaPane == null || splitDivider == null) {
+            return;
+        }
+        splitDivider.setVisibility(mapExpanded ? View.GONE : View.VISIBLE);
+        mediaPane.setVisibility(mapExpanded ? View.GONE : View.VISIBLE);
+        LinearLayout.LayoutParams mapLp = (LinearLayout.LayoutParams) mapPane.getLayoutParams();
+        mapLp.weight = mapExpanded ? 100 : config.getHomeMapWeightPercent();
+        mapPane.setLayoutParams(mapLp);
+        if (mapExpandBtn != null) {
+            mapExpandBtn.setIconResource(mapExpanded ? R.drawable.ic_collapse : R.drawable.ic_fullscreen);
+        }
+    }
+
     private void applySplitOrderAndWeight() {
         if (splitContainer == null) {
             return;
@@ -1272,6 +1313,7 @@ public class HomeFragment extends Fragment {
             splitContainer.addView(mediaPane);
         }
         setSplitWeight(config.getHomeMapWeightPercent(), false);
+        applyMapExpandState();
     }
 
     private void setCockpitQuickMode(boolean quick) {

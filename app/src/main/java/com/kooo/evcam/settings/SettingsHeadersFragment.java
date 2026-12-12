@@ -207,6 +207,8 @@ public class SettingsHeadersFragment extends PreferenceFragmentCompat {
                 return R.drawable.ic_floating;
             case "screen_dim":
                 return R.drawable.ic_dim;
+            case "screen_navigation":
+                return R.drawable.ic_navigation;
             case "screen_interface":
                 return R.drawable.ic_interface;
             case "screen_system":
