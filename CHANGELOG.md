@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.1-beta] - 2026-12-13
+
+### Pure Stitch RHD Cockpit (Legacy SideRail & Stripes Removed)
+- **Removed legacy left SideRail & diagonal stripe wallpaper** from `MainActivity` and Home so 100% of the screen belongs cleanly to the new RHD Map + Media cockpit and centered icon-over-label Bottom Dock.
+- **Exact Warm Obsidian, Copper & EV Teal palette** (`#0D0B0A`, `#1B1918`, `#23201E`, `#322B28`, `#D27A56`, `#FFB599`, `#6DD8CD`) synced across both Android and the Web Simulator.
+
 ## [1.3.0-beta] - 2026-12-13
 
 ### Stitch RHD Split Cockpit (Resizable & Swappable Map + Embedded Media)

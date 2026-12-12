@@ -50,7 +50,7 @@ import com.kooo.evcam.StorageHelper;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements com.kooo.evcam.home.SideRail.Bare {
 
     /** 别的界面上的菜单键：回到这里，并且把抽屉拉开。 */
     public static final String EXTRA_OPEN_DRAWER = "open_drawer";

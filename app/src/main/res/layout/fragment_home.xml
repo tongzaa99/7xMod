@@ -17,19 +17,18 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="10dp">
 
-    <!-- Top Vehicle Telemetry Glass Status Strip -->
+    <!-- Top Cockpit Status Bar (Stitch RHD: Left Ambient/Clock · Right Speed/Gear/Battery) -->
     <LinearLayout
         android:id="@+id/home_status_bar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginBottom="14dp"
+        android:layout_height="52dp"
+        android:layout_marginBottom="10dp"
         android:background="@drawable/bg_mod_panel"
-        android:elevation="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp">
+        android:paddingHorizontal="18dp">
 
         <TextView
             android:id="@+id/home_status_gear"
@@ -824,22 +823,25 @@
         </ScrollView>
     </LinearLayout>
 
-    <!-- Persistent Bottom Cockpit Dock (7xMod Menus) + Compact 4-Wheel TPMS -->
+    <!-- Persistent Bottom Cockpit Dock (Centered Icon-over-Label 7xMod Menus + Right TPMS) -->
     <LinearLayout
         android:id="@+id/home_bottom_dock"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginTop="12dp"
+        android:layout_height="68dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/bg_mod_panel"
-        android:elevation="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="14dp">
 
-        <HorizontalScrollView
+        <View
             android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <HorizontalScrollView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:scrollbars="none">
 
             <LinearLayout
@@ -852,72 +854,98 @@
                     android:id="@+id/home_dock_home"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="54dp"
                     android:text="@string/cockpit_dock_home"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_navigation" />
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_navigation"
+                    app:iconGravity="textTop"
+                    app:iconPadding="2dp"
+                    app:iconSize="20dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/home_dock_quick"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="54dp"
                     android:layout_marginStart="6dp"
                     android:text="@string/cockpit_dock_quick"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_interface" />
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_interface"
+                    app:iconGravity="textTop"
+                    app:iconPadding="2dp"
+                    app:iconSize="20dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/home_dock_camera"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="54dp"
                     android:layout_marginStart="6dp"
                     android:text="@string/cockpit_dock_camera"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_camera" />
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_camera"
+                    app:iconGravity="textTop"
+                    app:iconPadding="2dp"
+                    app:iconSize="20dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/home_dock_rear"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="54dp"
                     android:layout_marginStart="6dp"
                     android:text="@string/cockpit_dock_rear"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_rearview" />
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_rearview"
+                    app:iconGravity="textTop"
+                    app:iconPadding="2dp"
+                    app:iconSize="20dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/home_dock_dim"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="54dp"
                     android:layout_marginStart="6dp"
                     android:text="@string/cockpit_dock_dim"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_dim" />
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_dim"
+                    app:iconGravity="textTop"
+                    app:iconPadding="2dp"
+                    app:iconSize="20dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/home_dock_stargate"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="54dp"
                     android:layout_marginStart="6dp"
                     android:text="@string/cockpit_dock_stargate"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_stargate" />
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_stargate"
+                    app:iconGravity="textTop"
+                    app:iconPadding="2dp"
+                    app:iconSize="20dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/home_dock_settings"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="54dp"
                     android:layout_marginStart="6dp"
                     android:text="@string/cockpit_dock_settings"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_settings" />
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_settings"
+                    app:iconGravity="textTop"
+                    app:iconPadding="2dp"
+                    app:iconSize="20dp" />
             </LinearLayout>
         </HorizontalScrollView>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <!-- Compact 4-Wheel TPMS Pill on the Right -->
         <LinearLayout
