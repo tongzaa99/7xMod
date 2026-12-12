@@ -3296,6 +3296,59 @@ public class AppConfig {
         prefs.edit().putBoolean(KEY_NAV_GOOGLE_MAP, on).apply();
     }
 
+    private static final String KEY_NAV_GOOGLE_API_KEY = "nav_google_api_key";
+    private static final String KEY_NAV_TOMTOM_API_KEY = "nav_tomtom_api_key";
+    private static final String KEY_NAV_EV_PACK_KWH = "nav_ev_pack_kwh";
+    private static final String KEY_NAV_EV_MIN_ARRIVAL = "nav_ev_min_arrival";
+    private static final String KEY_NAV_EV_MIN_KW = "nav_ev_min_kw";
+
+    /** Runtime Google Maps Platform API key (falls back to BuildConfig.MAPS_API_KEY when unset). */
+    public String getNavGoogleApiKey() {
+        String custom = prefs.getString(KEY_NAV_GOOGLE_API_KEY, "").trim();
+        return custom.isEmpty() ? BuildConfig.MAPS_API_KEY : custom;
+    }
+
+    public void setNavGoogleApiKey(String key) {
+        prefs.edit().putString(KEY_NAV_GOOGLE_API_KEY, key == null ? "" : key.trim()).apply();
+    }
+
+    /** Runtime TomTom API key (falls back to BuildConfig.TOMTOM_API_KEY when unset). */
+    public String getNavTomTomApiKey() {
+        String custom = prefs.getString(KEY_NAV_TOMTOM_API_KEY, "").trim();
+        return custom.isEmpty() ? BuildConfig.TOMTOM_API_KEY : custom;
+    }
+
+    public void setNavTomTomApiKey(String key) {
+        prefs.edit().putString(KEY_NAV_TOMTOM_API_KEY, key == null ? "" : key.trim()).apply();
+    }
+
+    /** Zeekr 7X battery pack capacity in kWh (75 Standard or 100 Long Range / Performance). */
+    public int getNavEvPackKwh() {
+        return prefs.getInt(KEY_NAV_EV_PACK_KWH, 100);
+    }
+
+    public void setNavEvPackKwh(int kwh) {
+        prefs.edit().putInt(KEY_NAV_EV_PACK_KWH, Math.max(40, Math.min(200, kwh))).apply();
+    }
+
+    /** Minimum desired arrival SoC % before automatically recommending EV charging stops (default 15%). */
+    public int getNavEvMinArrivalPct() {
+        return prefs.getInt(KEY_NAV_EV_MIN_ARRIVAL, 15);
+    }
+
+    public void setNavEvMinArrivalPct(int pct) {
+        prefs.edit().putInt(KEY_NAV_EV_MIN_ARRIVAL, Math.max(5, Math.min(50, pct))).apply();
+    }
+
+    /** Minimum charging power filter in kW (e.g. 0 = all, 120, 180, 240, 300, or custom). Default 180 kW. */
+    public int getNavEvMinKw() {
+        return prefs.getInt(KEY_NAV_EV_MIN_KW, 180);
+    }
+
+    public void setNavEvMinKw(int kw) {
+        prefs.edit().putInt(KEY_NAV_EV_MIN_KW, Math.max(0, Math.min(600, kw))).apply();
+    }
+
     private static final String KEY_NAV_GOOGLE_MAP_BROKEN = "nav_google_map_broken";
 
     /**

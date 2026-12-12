@@ -41,15 +41,23 @@ final class TomTomApi {
     }
 
     static boolean hasKey() {
-        return !BuildConfig.TOMTOM_API_KEY.isEmpty();
+        return !BuildConfig.TOMTOM_API_KEY.isEmpty() || !BuildConfig.MAPS_API_KEY.isEmpty();
+    }
+
+    static boolean hasKey(Context context) {
+        com.kooo.evcam.AppConfig cfg = new com.kooo.evcam.AppConfig(context);
+        return !cfg.getNavGoogleApiKey().isEmpty() || !cfg.getNavTomTomApiKey().isEmpty();
     }
 
     /**
-     * The routes, TomTom's pick first; with {@code alternatives} the other good ones too (up to two
-     * more). Empty when TomTom found no road there.
+     * The routes, Google Routes API v2 when Google Maps is active (or TomTom Orbis otherwise);
+     * with {@code alternatives} up to two alternative routes too.
      */
     List<NavRoute> routes(double fromLat, double fromLng, Double heading, double toLat, double toLng,
                           boolean alternatives) throws Failure {
+        if (GoogleNavApi.useGoogle(context)) {
+            return GoogleNavApi.routes(context, fromLat, fromLng, heading, toLat, toLng, alternatives);
+        }
         String body = get(TomTomJson.routeUrl(fromLat, fromLng, heading, toLat, toLng, language(), alternatives), true);
         try {
             return TomTomJson.noRoute(body) ? new java.util.ArrayList<>() : TomTomJson.routes(body);
@@ -59,6 +67,9 @@ final class TomTomApi {
     }
 
     List<TomTomJson.Found> search(String query, Double lat, Double lng) throws Failure {
+        if (GoogleNavApi.useGoogle(context)) {
+            return GoogleNavApi.search(context, query, lat, lng);
+        }
         String body = get(TomTomJson.searchUrl(query, lat, lng, language()), false);
         try {
             return TomTomJson.places(body);
@@ -67,14 +78,14 @@ final class TomTomApi {
         }
     }
 
-    /** "th-TH" when 7xDash is in Thai, else "en-GB": instructions come back in that language. */
+    /** "th-TH" when 7xMod is in Thai, else "en-GB": instructions come back in that language. */
     String language() {
         String lang = context.getResources().getConfiguration().getLocales().get(0).getLanguage();
         return "th".equals(lang) ? "th-TH" : "en-GB";
     }
 
     private String get(String url, boolean routing) throws Failure {
-        if (!hasKey()) {
+        if (new com.kooo.evcam.AppConfig(context).getNavTomTomApiKey().isEmpty()) {
             throw new Failure("no key");
         }
         try (Response r = client.newCall(new Request.Builder().url(url).build()).execute()) {

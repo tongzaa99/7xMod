@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0-beta] - 2026-12-12
+
+### Smart EV Google Maps & kW Charging Planner
+- **GMS-free Google Maps on Zeekr 7X**: Displays official Google Maps (Roadmap, Dark mode, and Live Traffic) via Google Map Tiles API v1 inside MapLibre, paired with Google Routes API v2 (`TRAFFIC_AWARE_OPTIMAL`) and Google Places API (New) search — works directly on head units without Google Play services or microG.
+- **In-app Google Maps API Key setting**: Enter or update your Google Maps Platform API key right from Navigation → Settings without rebuilding the APK.
+- **Live EV battery sync & auto charger recommender**: Syncs live Zeekr 7X battery percentage and range (`75 kWh` / `100 kWh`), estimates destination SoC %, and automatically recommends CCS2 DC fast-charging stations along the active route polyline when arrival battery falls below 15% (plus 1-tap manual search anytime).
+- **Custom minimum charging power (`kW`) filter**: Filter charging stations along the route by minimum power (`All`, `60+`, `120+`, `180+`, `240+`, `300+ kW`, or enter any custom `kW` value such as `180 kW` and up), with 1-tap **Charge here** waypoint routing that remembers and continues to your final destination.
+
 ## [1.0.1-beta] - 2026-12-11
 
 ### App icon

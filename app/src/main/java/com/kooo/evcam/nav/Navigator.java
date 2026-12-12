@@ -142,6 +142,8 @@ public final class Navigator {
     private TomTomApi api;
     private Phase phase = Phase.IDLE;
     private DestinationLink.Place destination;
+    /** Remembered final destination when making an intermediate EV charging stop. */
+    private DestinationLink.Place finalAfterCharge;
     private Guidance guidance;
     private Guidance.Progress progress;
     private boolean rerouting;
@@ -183,14 +185,15 @@ public final class Navigator {
         return true;
     }
 
-    /** True when the build has a TomTom key. */
+    /** True when either a Google Maps API key or a TomTom API key is available (runtime or build). */
     public static boolean hasKey() {
-        return TomTomApi.hasKey();
+        return INSTANCE.app != null ? TomTomApi.hasKey(INSTANCE.app) : TomTomApi.hasKey();
     }
 
     /** At launch: places shared from the iPhone open Navigation. */
     public static void install(Context context) {
         Context app = context.getApplicationContext();
+        get().bind(app);
         Trip.setSharedListener(place -> get().onShared(app, place));
     }
 
@@ -342,13 +345,43 @@ public final class Navigator {
 
     /** Plans a route to {@code place} and shows it (Start begins guiding). */
     public void preview(Context context, DestinationLink.Place place) {
+        finalAfterCharge = null;
+        planTo(context, place, false);
+    }
+
+    /** Routes to an EV charging station first while remembering the current destination for leg 2. */
+    public void routeViaCharger(Context context, DestinationLink.Place charger) {
+        if (charger == null) {
+            return;
+        }
+        if (finalAfterCharge == null && destination != null) {
+            finalAfterCharge = destination;
+        }
+        planTo(context, charger, true);
+    }
+
+    /** Resumes routing to the remembered final destination after a charging stop. */
+    public void continueToFinalDestination(Context context) {
+        if (finalAfterCharge == null) {
+            return;
+        }
+        DestinationLink.Place target = finalAfterCharge;
+        finalAfterCharge = null;
+        planTo(context, target, true);
+    }
+
+    public DestinationLink.Place finalDestination() {
+        return finalAfterCharge;
+    }
+
+    private void planTo(Context context, DestinationLink.Place place, boolean autoStart) {
         bind(context);
         boolean wasGuiding = phase == Phase.GUIDING;
         destination = place;
         guidance = null;
         progress = null;
         choices = new ArrayList<>();
-        startWhenRouted = false;
+        startWhenRouted = autoStart;
         phase = Phase.ROUTING;
         AppLog.i(TAG, "planning" + (place.name.isEmpty() ? "" : " to " + place.name));
         if (wasGuiding) {
@@ -411,6 +444,7 @@ public final class Navigator {
         AppLog.i(TAG, "ended");
         phase = Phase.IDLE;
         destination = null;
+        finalAfterCharge = null;
         guidance = null;
         progress = null;
         choices = new ArrayList<>();

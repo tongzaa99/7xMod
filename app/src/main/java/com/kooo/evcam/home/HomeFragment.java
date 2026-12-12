@@ -319,7 +319,9 @@ public class HomeFragment extends Fragment {
         }
 
         // 2. Wide Highlight Row (Navigation + Where I Parked)
-        View navCard = makeCard(R.drawable.ic_navigation, R.string.nav_title, R.string.home_card_nav_sub,
+        int navSubRes = config.isNavGoogleMapEnabled()
+                ? R.string.home_card_nav_sub_google : R.string.home_card_nav_sub;
+        View navCard = makeCard(R.drawable.ic_navigation, R.string.nav_title, navSubRes,
                 () -> startActivity(new Intent(requireContext(), com.kooo.evcam.nav.NavigationActivity.class)), null)
                 .state(this::navLabel, () -> com.kooo.evcam.nav.TripLine.now(requireContext()) != null).view;
 

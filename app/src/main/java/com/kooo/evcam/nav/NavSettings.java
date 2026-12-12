@@ -1,17 +1,22 @@
 package com.kooo.evcam.nav;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.kooo.evcam.AppConfig;
 import com.kooo.evcam.R;
@@ -30,6 +35,12 @@ final class NavSettings {
         void schemeChanged(int scheme);
 
         void carColorChanged();
+
+        default void mapProviderChanged() {
+        }
+
+        default void evFilterChanged() {
+        }
 
         /** Null where they can't open: Place on the HUD, Set up iPhone and the HUD preview need the full screen. */
         default Runnable hudPlacer() {
@@ -64,18 +75,26 @@ final class NavSettings {
         SwitchMaterial google = box.findViewById(R.id.nav_google_map_switch);
         TextView googleHint = box.findViewById(R.id.nav_google_map_hint);
         google.setChecked(config.isNavGoogleMapEnabled());
-        googleHint.setText(MapHost.wantGoogle(context) ? R.string.nav_google_map_on
-                : !config.isNavGoogleMapEnabled() ? R.string.nav_google_map_off
-                : MapHost.googleBroken(context) ? R.string.nav_google_map_broken : R.string.nav_google_map_missing);
+        googleHint.setText(googleHintText(context, config));
         google.setOnCheckedChangeListener((b, on) -> {
             config.setNavGoogleMapEnabled(on);
             if (on) {
                 // turned back on: try Google's map again, even with the version it failed with
                 config.setNavGoogleMapBrokenVersion(0);
             }
-            googleHint.setText(on ? (MapHost.wantGoogle(context) ? R.string.nav_google_map_on
-                    : R.string.nav_google_map_missing) : R.string.nav_google_map_off);
+            googleHint.setText(googleHintText(context, config));
+            host.mapProviderChanged();
         });
+
+        View apiKeyBtn = box.findViewById(R.id.nav_api_key_button);
+        if (context instanceof Activity) {
+            apiKeyBtn.setOnClickListener(v -> showApiKeyDialog(context, config, () -> {
+                googleHint.setText(googleHintText(context, config));
+                host.mapProviderChanged();
+            }));
+        } else {
+            apiKeyBtn.setVisibility(View.GONE);
+        }
 
         MaterialButtonToggleGroup scheme = box.findViewById(R.id.nav_scheme_group);
         int[] schemeIds = {R.id.nav_scheme_auto, R.id.nav_scheme_light, R.id.nav_scheme_dark, R.id.nav_scheme_space};
@@ -98,6 +117,25 @@ final class NavSettings {
             config.setNavHudPreviewEnabled(on);
             host.hudChanged();
         });
+
+        // Smart EV & Charging settings
+        MaterialButtonToggleGroup packGroup = box.findViewById(R.id.nav_ev_pack_group);
+        packGroup.check(config.getNavEvPackKwh() <= 80 ? R.id.nav_ev_pack_75 : R.id.nav_ev_pack_100);
+        packGroup.addOnButtonCheckedListener((group, id, checked) -> {
+            if (!checked) {
+                return;
+            }
+            config.setNavEvPackKwh(id == R.id.nav_ev_pack_75 ? 75 : 100);
+            host.evFilterChanged();
+        });
+
+        TextView kwTitle = box.findViewById(R.id.nav_ev_min_kw_title);
+        LinearLayout kwChips = box.findViewById(R.id.nav_ev_kw_chips);
+        buildKwChips(context, config, kwTitle, kwChips, host);
+
+        TextView arrivalHint = box.findViewById(R.id.nav_ev_arrival_hint);
+        arrivalHint.setText(context.getString(R.string.nav_ev_min_arrival_label, config.getNavEvMinArrivalPct()));
+
         SwitchMaterial share = box.findViewById(R.id.nav_share_switch);
         share.setChecked(config.isNavShareEnabled());
         share.setOnCheckedChangeListener((b, on) -> {
@@ -114,6 +152,161 @@ final class NavSettings {
             preview.setVisibility(View.GONE);
         }
         return box;
+    }
+
+    private static int googleHintText(Context context, AppConfig config) {
+        if (!config.isNavGoogleMapEnabled()) {
+            return R.string.nav_google_map_off;
+        }
+        if (MapHost.wantGoogle(context)) {
+            return R.string.nav_google_map_on;
+        }
+        if (GoogleNavApi.useGoogle(context)) {
+            return R.string.nav_google_tiles_on;
+        }
+        return MapHost.googleBroken(context) ? R.string.nav_google_map_broken : R.string.nav_google_map_missing;
+    }
+
+    static void showApiKeyDialog(Context context, AppConfig config, Runnable onSaved) {
+        float d = context.getResources().getDisplayMetrics().density;
+        int pad = Math.round(20 * d);
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, pad / 2, pad, 0);
+
+        TextView hint = new TextView(context);
+        hint.setText(R.string.nav_api_key_hint);
+        hint.setTextAppearance(R.style.TextAppearance_Cam_Caption);
+        hint.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+        box.addView(hint);
+
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setText(config.getNavGoogleApiKey());
+        input.setHint(R.string.nav_api_key_title);
+        input.setTextAppearance(R.style.TextAppearance_Cam_Body);
+        input.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
+        input.setHintTextColor(ContextCompat.getColor(context, R.color.text_hint));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Math.round(10 * d);
+        box.addView(input, lp);
+
+        new MaterialAlertDialogBuilder(context, R.style.Theme_Cam_MaterialAlertDialog)
+                .setTitle(R.string.nav_api_key_title)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (dlg, which) -> {
+                    config.setNavGoogleApiKey(input.getText().toString().trim());
+                    Toast.makeText(context, R.string.nav_api_key_saved, Toast.LENGTH_SHORT).show();
+                    if (onSaved != null) {
+                        onSaved.run();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    static void showCustomKwDialog(Context context, AppConfig config, Runnable onSaved) {
+        float d = context.getResources().getDisplayMetrics().density;
+        int pad = Math.round(20 * d);
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, pad / 2, pad, 0);
+
+        TextView hint = new TextView(context);
+        hint.setText(R.string.nav_ev_kw_custom_hint);
+        hint.setTextAppearance(R.style.TextAppearance_Cam_Caption);
+        hint.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+        box.addView(hint);
+
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        int cur = config.getNavEvMinKw();
+        input.setText(cur > 0 ? String.valueOf(cur) : "180");
+        input.setSelection(input.getText().length());
+        input.setTextAppearance(R.style.TextAppearance_Cam_Title);
+        input.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Math.round(10 * d);
+        box.addView(input, lp);
+
+        new MaterialAlertDialogBuilder(context, R.style.Theme_Cam_MaterialAlertDialog)
+                .setTitle(R.string.nav_ev_kw_custom_title)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (dlg, which) -> {
+                    String raw = input.getText().toString().trim();
+                    int val = 180;
+                    try {
+                        val = Integer.parseInt(raw);
+                    } catch (NumberFormatException ignored) {
+                    }
+                    config.setNavEvMinKw(val);
+                    if (onSaved != null) {
+                        onSaved.run();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void buildKwChips(Context context, AppConfig config, TextView title,
+                                     LinearLayout row, Host host) {
+        int current = config.getNavEvMinKw();
+        title.setText(context.getString(R.string.nav_ev_min_kw_label,
+                EvChargerPlanner.formatMinKw(context, current)));
+        float d = context.getResources().getDisplayMetrics().density;
+        row.removeAllViews();
+
+        boolean matchedPreset = false;
+        for (int preset : EvChargerPlanner.KW_PRESETS) {
+            boolean chosen = current == preset;
+            if (chosen) {
+                matchedPreset = true;
+            }
+            String label = EvChargerPlanner.formatMinKw(context, preset);
+            row.addView(makeKwChip(context, label, chosen, d, () -> {
+                config.setNavEvMinKw(preset);
+                buildKwChips(context, config, title, row, host);
+                host.evFilterChanged();
+            }));
+        }
+
+        if (context instanceof Activity) {
+            boolean customChosen = !matchedPreset && current > 0;
+            String customLabel = customChosen
+                    ? EvChargerPlanner.formatMinKw(context, current)
+                    : context.getString(R.string.nav_ev_kw_custom);
+            row.addView(makeKwChip(context, customLabel, customChosen, d, () ->
+                    showCustomKwDialog(context, config, () -> {
+                        buildKwChips(context, config, title, row, host);
+                        host.evFilterChanged();
+                    })));
+        }
+    }
+
+    private static View makeKwChip(Context context, String label, boolean chosen, float d, Runnable onTap) {
+        TextView chip = new TextView(context);
+        chip.setText(label);
+        chip.setTextAppearance(R.style.TextAppearance_Cam_Body);
+        chip.setGravity(Gravity.CENTER);
+        int padH = Math.round(16 * d);
+        chip.setPadding(padH, 0, padH, 0);
+        chip.setTextColor(ContextCompat.getColor(context, chosen ? R.color.energy_text : R.color.text_primary));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(24 * d);
+        bg.setColor(ContextCompat.getColor(context, chosen ? R.color.energy_quiet : R.color.sunken));
+        bg.setStroke(Math.round((chosen ? 2 : 1) * d),
+                ContextCompat.getColor(context, chosen ? R.color.energy : R.color.line));
+        chip.setBackground(bg);
+        chip.setOnClickListener(v -> onTap.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, Math.round(48 * d));
+        lp.setMarginEnd(Math.round(8 * d));
+        chip.setLayoutParams(lp);
+        return chip;
     }
 
     private static void wire(View button, Runnable action) {

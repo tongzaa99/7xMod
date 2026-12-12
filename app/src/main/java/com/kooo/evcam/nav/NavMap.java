@@ -32,17 +32,19 @@ final class NavMap {
      */
     static final float SCALE = 1.6f;
     private static boolean started;
+    private static Context appContext;
 
     private NavMap() {
     }
 
     /** Before the first map. */
     static void start(Context context) {
+        appContext = context.getApplicationContext();
         if (started) {
             return;
         }
         started = true;
-        MapLibre.getInstance(context.getApplicationContext());
+        MapLibre.getInstance(appContext);
         HttpRequestUtil.setOkHttpClient(new OkHttpClient.Builder().addInterceptor(NavMap::withKey).build());
         // its logs carry the URLs, and the URLs the key
         HttpRequestUtil.setLogEnabled(false);
@@ -64,7 +66,10 @@ final class NavMap {
         Request request = chain.request();
         HttpUrl url = request.url();
         if (url.host().endsWith("tomtom.com") && url.queryParameter("key") == null) {
-            url = url.newBuilder().addQueryParameter("key", BuildConfig.TOMTOM_API_KEY).build();
+            String key = appContext != null
+                    ? new com.kooo.evcam.AppConfig(appContext).getNavTomTomApiKey()
+                    : BuildConfig.TOMTOM_API_KEY;
+            url = url.newBuilder().addQueryParameter("key", key).build();
             request = request.newBuilder().url(url).build();
         }
         return chain.proceed(request);

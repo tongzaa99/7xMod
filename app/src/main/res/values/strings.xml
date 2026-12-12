@@ -2581,4 +2581,36 @@ Then reopen this app.</string>
     <string name="accent_violet">Neon Violet</string>
     <string name="accent_crimson">Racing Red</string>
     <string name="accent_gold">Champagne Gold</string>
+
+    <!-- 7xMod Smart EV Google Maps & Charging Station Planner -->
+    <string name="home_card_nav_sub_google">Google Maps · Live EV battery &amp; fast chargers</string>
+    <string name="nav_section_ev">Smart EV &amp; Charging</string>
+    <string name="nav_google_tiles_on">Active: Google Maps (GMS-free Tiles + Routes + Places)</string>
+    <string name="nav_api_key_button">Set Google Maps API Key</string>
+    <string name="nav_api_key_title">Google Maps Platform API Key</string>
+    <string name="nav_api_key_hint">Enable Map Tiles API, Routes API, and Places API (New) in Google Cloud</string>
+    <string name="nav_api_key_saved">Google Maps API key saved — reopen Navigation to reload tiles</string>
+    <string name="nav_ev_pack_label">Zeekr 7X battery capacity</string>
+    <string name="nav_ev_pack_75">75 kWh (Standard)</string>
+    <string name="nav_ev_pack_100">100 kWh (Long Range)</string>
+    <string name="nav_ev_min_arrival_label">Auto-suggest chargers when arrival battery is below %1$d%%</string>
+    <string name="nav_ev_min_kw_label">Minimum charger power: %1$s</string>
+    <string name="nav_ev_kw_all">All</string>
+    <string name="nav_ev_kw_unit">%1$d+ kW</string>
+    <string name="nav_ev_kw_custom">Custom kW…</string>
+    <string name="nav_ev_kw_custom_title">Minimum charger power (kW)</string>
+    <string name="nav_ev_kw_custom_hint">Enter minimum kW (e.g. 180, 200, 350)</string>
+    <string name="nav_ev_find_chargers">Find EV chargers (%1$s)</string>
+    <string name="nav_ev_searching">Searching %1$s chargers along route…</string>
+    <string name="nav_ev_header_auto">Battery low at destination — recommended %1$s stops:</string>
+    <string name="nav_ev_header_manual">EV chargers along route (%1$s):</string>
+    <string name="nav_ev_fallback_kw">No %1$d+ kW stations found on this route — showing fastest available:</string>
+    <string name="nav_ev_none_found">No EV charging stations found along this route</string>
+    <string name="nav_ev_need_google_key">Add a Google Maps API key in Navigation Settings to search EV chargers</string>
+    <string name="nav_ev_station_title">%1$s · %2$d kW</string>
+    <string name="nav_ev_station_sub">%1$d km ahead · Arrive %2$d%% · Charge ~%3$d min → Dest %4$d%%</string>
+    <string name="nav_ev_station_sub_no_soc">%1$d km along route · %2$d CCS2 stalls</string>
+    <string name="nav_ev_stop_button">Charge here</string>
+    <string name="nav_ev_via_banner">Charging stop → %1$s (then %2$s)</string>
+    <string name="nav_ev_resume_final">Continue to %1$s</string>
 </resources>

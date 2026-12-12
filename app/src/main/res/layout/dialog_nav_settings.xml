@@ -48,6 +48,13 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Cam.Caption"
             android:textColor="@color/text_secondary" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/nav_api_key_button"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/nav_api_key_button" />
         <TextView
             style="@style/NavSettingsLabel"
             android:text="@string/nav_map_colours" />
@@ -103,6 +110,60 @@
             style="@style/NavSettingsSwitch"
             android:layout_marginTop="8dp"
             android:text="@string/nav_hud_preview_switch" />
+
+        <!-- Smart EV & Charging -->
+        <TextView
+            style="@style/NavSettingsHeader"
+            android:text="@string/nav_section_ev" />
+        <TextView
+            style="@style/NavSettingsLabel"
+            android:text="@string/nav_ev_pack_label" />
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/nav_ev_pack_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nav_ev_pack_75"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:text="@string/nav_ev_pack_75" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nav_ev_pack_100"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:text="@string/nav_ev_pack_100" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+        <TextView
+            android:id="@+id/nav_ev_min_kw_title"
+            style="@style/NavSettingsLabel"
+            android:layout_marginTop="14dp"
+            android:text="@string/nav_ev_kw_custom_title" />
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+            <LinearLayout
+                android:id="@+id/nav_ev_kw_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+        <TextView
+            android:id="@+id/nav_ev_arrival_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/nav_section_ev"
+            android:textAppearance="@style/TextAppearance.Cam.Caption"
+            android:textColor="@color/text_secondary" />
 
         <!-- iPhone -->
         <TextView

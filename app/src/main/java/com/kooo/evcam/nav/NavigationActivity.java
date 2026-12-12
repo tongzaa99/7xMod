@@ -20,10 +20,15 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.kooo.evcam.AppConfig;
 import com.kooo.evcam.AppLog;
 import com.kooo.evcam.R;
 import com.kooo.evcam.overlay.OverlayCoordinator;
+import com.kooo.evcam.telemetry.Readings;
+import com.kooo.evcam.telemetry.Signal;
+import com.kooo.evcam.telemetry.Telemetry;
+import com.kooo.evcam.telemetry.VehicleState;
 import com.kooo.evcam.trip.Arrival;
 import com.kooo.evcam.trip.DestinationLink;
 import com.kooo.evcam.trip.Trip;
@@ -65,6 +70,14 @@ public class NavigationActivity extends AppCompatActivity implements Navigator.L
     private NavRoute shownChosen;
     private View hudPreview;
     private View savePlace;
+    private View evBar;
+    private MaterialButton findChargersBtn;
+    private MaterialButton evKwBtn;
+    private MaterialButton resumeFinalBtn;
+    private LinearLayout evChargersBox;
+    private NavRoute autoChargersCheckedRoute;
+    private int evSearchSeq;
+    private boolean lastEvSearchAuto;
     private TextView hudPreviewLabel;
     private HudTurnCard hudCard;
 
@@ -152,6 +165,18 @@ public class NavigationActivity extends AppCompatActivity implements Navigator.L
             if (to != null) {
                 SavePlaceDialog.ask(this, to.lat, to.lng, placeName(to), place -> { });
             }
+        });
+        evBar = findViewById(R.id.nav_ev_bar);
+        findChargersBtn = findViewById(R.id.nav_find_chargers);
+        evKwBtn = findViewById(R.id.nav_ev_kw_button);
+        resumeFinalBtn = findViewById(R.id.nav_resume_final);
+        evChargersBox = findViewById(R.id.nav_ev_chargers);
+        updateEvButtons();
+        findChargersBtn.setOnClickListener(v -> searchEvChargers(false));
+        evKwBtn.setOnClickListener(v -> openQuickKwFilterDialog());
+        resumeFinalBtn.setOnClickListener(v -> {
+            evChargersBox.setVisibility(View.GONE);
+            Navigator.get().continueToFinalDestination(this);
         });
 
         setUpMap();
@@ -400,6 +425,19 @@ public class NavigationActivity extends AppCompatActivity implements Navigator.L
             }
 
             @Override
+            public void mapProviderChanged() {
+                reloadMap();
+            }
+
+            @Override
+            public void evFilterChanged() {
+                updateEvButtons();
+                if (evChargersBox.getVisibility() == View.VISIBLE) {
+                    searchEvChargers(lastEvSearchAuto);
+                }
+            }
+
+            @Override
             public Runnable hudPlacer() {
                 return NavigationActivity.this::openHudPlacer;
             }
@@ -517,6 +555,7 @@ public class NavigationActivity extends AppCompatActivity implements Navigator.L
         options.setVisibility(s.phase == Navigator.Phase.IDLE || s.phase == Navigator.Phase.PREVIEW
                 ? View.VISIBLE : View.GONE);
         savePlace.setVisibility(s.phase == Navigator.Phase.PREVIEW ? View.VISIBLE : View.GONE);
+        updateEvUi(s);
         showBanner(s);
         showSheet(s);
         showRoutes(s);
@@ -628,7 +667,14 @@ public class NavigationActivity extends AppCompatActivity implements Navigator.L
             summary.setText(getString(R.string.nav_summary, NavText.duration(this, seconds),
                     NavText.distance(this, meters), NavText.eta(this, seconds)));
         }
-        status.setText(batteryLine(s.battery));
+        String battText = batteryLine(s.battery);
+        DestinationLink.Place finalDest = Navigator.get().finalDestination();
+        if (finalDest != null && s.destination != null) {
+            String viaLine = getString(R.string.nav_ev_via_banner, placeName(s.destination), placeName(finalDest));
+            status.setText(battText.isEmpty() ? viaLine : (battText + " · " + viaLine));
+        } else {
+            status.setText(battText);
+        }
         if (s.battery != null && s.battery.level != Arrival.Level.OK) {
             status.setTextColor(ContextCompat.getColor(this,
                     s.battery.level == Arrival.Level.SHORT ? R.color.recording : R.color.energy));
@@ -753,5 +799,236 @@ public class NavigationActivity extends AppCompatActivity implements Navigator.L
         if (imm != null) {
             imm.hideSoftInputFromWindow(search.getWindowToken(), 0);
         }
+    }
+
+    // ---- Smart EV charging & GMS-free Google map reload ----
+
+    private void reloadMap() {
+        if (painter != null) {
+            painter.release();
+            painter = null;
+        }
+        if (mapHost != null) {
+            mapHost.destroy();
+            mapHost = null;
+        }
+        FrameLayout container = findViewById(R.id.nav_map);
+        container.removeAllViews();
+        findViewById(R.id.nav_no_map).setVisibility(View.GONE);
+        setUpMap();
+        if (mapHost != null) {
+            mapHost.start();
+            mapHost.resume();
+        }
+        onNavChanged(Navigator.get().snapshot());
+    }
+
+    private void updateEvButtons() {
+        String kwLabel = EvChargerPlanner.formatMinKw(this, config.getNavEvMinKw());
+        findChargersBtn.setText(getString(R.string.nav_ev_find_chargers, kwLabel));
+        evKwBtn.setText(kwLabel);
+    }
+
+    private void updateEvUi(Navigator.Snapshot s) {
+        boolean hasRoute = (s.phase == Navigator.Phase.PREVIEW || s.phase == Navigator.Phase.GUIDING)
+                && s.route != null;
+        evBar.setVisibility(hasRoute ? View.VISIBLE : View.GONE);
+        updateEvButtons();
+
+        DestinationLink.Place finalDest = Navigator.get().finalDestination();
+        if (finalDest != null && s.phase != Navigator.Phase.IDLE) {
+            resumeFinalBtn.setText(getString(R.string.nav_ev_resume_final, placeName(finalDest)));
+            resumeFinalBtn.setVisibility(View.VISIBLE);
+        } else {
+            resumeFinalBtn.setVisibility(View.GONE);
+        }
+
+        if (!hasRoute) {
+            evChargersBox.setVisibility(View.GONE);
+            if (s.phase == Navigator.Phase.IDLE) {
+                autoChargersCheckedRoute = null;
+            }
+            return;
+        }
+
+        boolean batteryLow = s.battery != null
+                && (s.battery.level == Arrival.Level.SHORT
+                || s.battery.percent < config.getNavEvMinArrivalPct());
+        if (batteryLow && s.route != autoChargersCheckedRoute && GoogleNavApi.hasKey(this)) {
+            autoChargersCheckedRoute = s.route;
+            searchEvChargers(true);
+        }
+    }
+
+    private void openQuickKwFilterDialog() {
+        int current = config.getNavEvMinKw();
+        int[] presets = EvChargerPlanner.KW_PRESETS;
+        String[] labels = new String[presets.length + 1];
+        int checked = presets.length; // default to Custom if none match
+        for (int i = 0; i < presets.length; i++) {
+            labels[i] = EvChargerPlanner.formatMinKw(this, presets[i]);
+            if (current == presets[i]) {
+                checked = i;
+            }
+        }
+        boolean isCustom = checked == presets.length && current > 0;
+        labels[presets.length] = isCustom
+                ? (getString(R.string.nav_ev_kw_custom) + " (" + EvChargerPlanner.formatMinKw(this, current) + ")")
+                : getString(R.string.nav_ev_kw_custom);
+
+        new MaterialAlertDialogBuilder(this, R.style.Theme_Cam_MaterialAlertDialog)
+                .setTitle(R.string.nav_ev_kw_custom_title)
+                .setSingleChoiceItems(labels, checked, (dlg, which) -> {
+                    dlg.dismiss();
+                    if (which < presets.length) {
+                        config.setNavEvMinKw(presets[which]);
+                        updateEvButtons();
+                        searchEvChargers(lastEvSearchAuto);
+                    } else {
+                        NavSettings.showCustomKwDialog(this, config, () -> {
+                            updateEvButtons();
+                            searchEvChargers(lastEvSearchAuto);
+                        });
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void searchEvChargers(boolean autoTriggered) {
+        Navigator.Snapshot s = Navigator.get().snapshot();
+        if (s.route == null) {
+            return;
+        }
+        if (!GoogleNavApi.hasKey(this)) {
+            evChargersBox.removeAllViews();
+            evChargersBox.addView(evInfoLine(getString(R.string.nav_ev_need_google_key), false));
+            evChargersBox.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        lastEvSearchAuto = autoTriggered;
+        int minKw = config.getNavEvMinKw();
+        String kwLabel = EvChargerPlanner.formatMinKw(this, minKw);
+        evChargersBox.removeAllViews();
+        evChargersBox.addView(evInfoLine(getString(R.string.nav_ev_searching, kwLabel), autoTriggered));
+        evChargersBox.setVisibility(View.VISIBLE);
+
+        NavRoute route = s.route;
+        double movedMeters = s.progress != null ? Math.max(0, route.meters - s.progress.remainingMeters) : 0;
+        VehicleState vs = Telemetry.get().latest();
+        Readings readings = vs == null ? null : vs.readings;
+        Float battPct = readings == null ? null : readings.number(Signal.BATTERY);
+        Float rangeKm = readings == null ? null : readings.number(Signal.RANGE);
+        int mySeq = ++evSearchSeq;
+        android.content.Context appCtx = getApplicationContext();
+
+        Thread t = new Thread(() -> {
+            EvChargerPlanner.PlanResult res = EvChargerPlanner.findAlongRoute(
+                    appCtx, route, movedMeters, battPct, rangeKm);
+            runOnUiThread(() -> {
+                if (isFinishing() || mySeq != evSearchSeq) {
+                    return;
+                }
+                renderEvChargerResult(res, autoTriggered, minKw);
+            });
+        }, "ev-charger-search");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void renderEvChargerResult(EvChargerPlanner.PlanResult res, boolean autoTriggered, int minKw) {
+        evChargersBox.removeAllViews();
+        if (res.stations.isEmpty()) {
+            evChargersBox.addView(evInfoLine(getString(R.string.nav_ev_none_found), false));
+            return;
+        }
+
+        String kwLabel = EvChargerPlanner.formatMinKw(this, minKw);
+        String headerText;
+        if (res.usedFallbackKw) {
+            headerText = getString(R.string.nav_ev_fallback_kw, minKw);
+        } else if (autoTriggered) {
+            headerText = getString(R.string.nav_ev_header_auto, kwLabel);
+        } else {
+            headerText = getString(R.string.nav_ev_header_manual, kwLabel);
+        }
+        evChargersBox.addView(evInfoLine(headerText, autoTriggered || res.usedFallbackKw));
+
+        float d = getResources().getDisplayMetrics().density;
+        int limit = Math.min(3, res.stations.size());
+        for (int i = 0; i < limit; i++) {
+            EvChargerPlanner.Station st = res.stations.get(i);
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.HORIZONTAL);
+            card.setGravity(Gravity.CENTER_VERTICAL);
+            int pad = Math.round(10 * d);
+            card.setPadding(pad, Math.round(8 * d), pad, Math.round(8 * d));
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(14 * d);
+            bg.setColor(ContextCompat.getColor(this, R.color.sunken));
+            bg.setStroke(Math.round(1 * d), ContextCompat.getColor(this,
+                    autoTriggered && i == 0 ? R.color.energy : R.color.line));
+            card.setBackground(bg);
+
+            LinearLayout info = new LinearLayout(this);
+            info.setOrientation(LinearLayout.VERTICAL);
+            TextView title = new TextView(this);
+            title.setText(getString(R.string.nav_ev_station_title, st.place.name, st.maxKw));
+            title.setTextAppearance(R.style.TextAppearance_Cam_Body);
+            title.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+            title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+            title.setSingleLine(true);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            info.addView(title);
+
+            TextView sub = new TextView(this);
+            int kmInt = Math.max(1, (int) Math.round(st.kmAhead));
+            String subText = st.hasSocEstimate
+                    ? getString(R.string.nav_ev_station_sub, kmInt, st.arriveSocPct, st.chargeMinutes, st.destSocAfterChargePct)
+                    : getString(R.string.nav_ev_station_sub_no_soc, kmInt, st.stalls);
+            sub.setText(subText);
+            sub.setTextAppearance(R.style.TextAppearance_Cam_Caption);
+            sub.setTextColor(ContextCompat.getColor(this,
+                    st.hasSocEstimate && !st.reachable ? R.color.recording : R.color.text_secondary));
+            sub.setMaxLines(2);
+            sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            info.addView(sub);
+            card.addView(info, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            MaterialButton chargeBtn = new MaterialButton(this);
+            chargeBtn.setText(R.string.nav_ev_stop_button);
+            chargeBtn.setTextAppearance(R.style.TextAppearance_Cam_Caption);
+            chargeBtn.setTextColor(ContextCompat.getColor(this, R.color.on_energy));
+            chargeBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.energy)));
+            chargeBtn.setCornerRadius(Math.round(20 * d));
+            chargeBtn.setMinimumWidth(0);
+            chargeBtn.setMinWidth(0);
+            int bPadH = Math.round(12 * d);
+            chargeBtn.setPadding(bPadH, 0, bPadH, 0);
+            chargeBtn.setOnClickListener(v -> {
+                evChargersBox.setVisibility(View.GONE);
+                Navigator.get().routeViaCharger(this, st.place);
+            });
+            LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, Math.round(40 * d));
+            btnLp.setMarginStart(Math.round(8 * d));
+            card.addView(chargeBtn, btnLp);
+
+            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            cardLp.topMargin = Math.round(6 * d);
+            evChargersBox.addView(card, cardLp);
+        }
+    }
+
+    private View evInfoLine(String text, boolean highlight) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextAppearance(R.style.TextAppearance_Cam_Caption);
+        tv.setTextColor(ContextCompat.getColor(this, highlight ? R.color.energy_text : R.color.text_secondary));
+        tv.setOnClickListener(v -> evChargersBox.setVisibility(View.GONE));
+        return tv;
     }
 }

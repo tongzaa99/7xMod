@@ -2556,4 +2556,36 @@
     <string name="accent_violet">ม่วง Neon</string>
     <string name="accent_crimson">แดง Racing</string>
     <string name="accent_gold">ทอง Champagne</string>
+
+    <!-- 7xMod Smart EV Google Maps & Charging Station Planner -->
+    <string name="home_card_nav_sub_google">Google Maps · ซิงก์แบต &amp; แนะนำจุดชาร์จ EV</string>
+    <string name="nav_section_ev">แบตเตอรี่ EV &amp; จุดชาร์จอัตโนมัติ</string>
+    <string name="nav_google_tiles_on">ใช้งานอยู่: Google Maps (ไม่ต้องใช้ GMS + จราจรสด + จุดชาร์จ)</string>
+    <string name="nav_api_key_button">ตั้งค่า Google Maps API Key</string>
+    <string name="nav_api_key_title">ใส่ Google Maps Platform API Key</string>
+    <string name="nav_api_key_hint">เปิดใช้งาน Map Tiles API, Routes API และ Places API (New) ใน Google Cloud</string>
+    <string name="nav_api_key_saved">บันทึก Google Maps API Key แล้ว — เปิดหน้านำทางใหม่เพื่อโหลดแผนที่</string>
+    <string name="nav_ev_pack_label">ขนาดแบตเตอรี่ Zeekr 7X</string>
+    <string name="nav_ev_pack_75">75 kWh (Standard)</string>
+    <string name="nav_ev_pack_100">100 kWh (Long Range)</string>
+    <string name="nav_ev_min_arrival_label">แนะนำจุดชาร์จอัตโนมัติเมื่อแบตถึงปลายทางต่ำกว่า %1$d%%</string>
+    <string name="nav_ev_min_kw_label">กรองกำลังไฟตู้ชาร์จขั้นต่ำ: %1$s</string>
+    <string name="nav_ev_kw_all">ทุกขนาด</string>
+    <string name="nav_ev_kw_unit">%1$d+ kW</string>
+    <string name="nav_ev_kw_custom">กำหนดเอง…</string>
+    <string name="nav_ev_kw_custom_title">กำหนดกำลังไฟขั้นต่ำ (kW)</string>
+    <string name="nav_ev_kw_custom_hint">กรอกตัวเลข kW ที่ต้องการ เช่น 180, 200, 350</string>
+    <string name="nav_ev_find_chargers">หาจุดชาร์จริมทาง (%1$s)</string>
+    <string name="nav_ev_searching">กำลังค้นหาจุดชาร์จ %1$s บนเส้นทาง…</string>
+    <string name="nav_ev_header_auto">แบตไม่พอถึงปลายทาง — แนะนำจุดแวะชาร์จ (%1$s):</string>
+    <string name="nav_ev_header_manual">สถานีชาร์จริมเส้นทาง (%1$s):</string>
+    <string name="nav_ev_fallback_kw">ไม่พบตู้ %1$d+ kW บนเส้นทางนี้ — แสดงตู้ที่แรงที่สุดแทน:</string>
+    <string name="nav_ev_none_found">ไม่พบสถานีชาร์จ EV บนเส้นทางนี้</string>
+    <string name="nav_ev_need_google_key">กรุณาใส่ Google Maps API Key ในตั้งค่าการนำทางเพื่อค้นหาจุดชาร์จ EV</string>
+    <string name="nav_ev_station_title">%1$s · %2$d kW</string>
+    <string name="nav_ev_station_sub">อีก %1$d กม. · ถึงตู้ %2$d%% · ชาร์จ ~%3$d นาที → ถึงจุดหมาย %4$d%%</string>
+    <string name="nav_ev_station_sub_no_soc">อีก %1$d กม. บนเส้นทาง · %2$d หัวชาร์จ CCS2</string>
+    <string name="nav_ev_stop_button">แวะชาร์จ</string>
+    <string name="nav_ev_via_banner">แวะชาร์จ → %1$s (ต่อไป %2$s)</string>
+    <string name="nav_ev_resume_final">ไปจุดหมายต่อ (%1$s)</string>
 </resources>

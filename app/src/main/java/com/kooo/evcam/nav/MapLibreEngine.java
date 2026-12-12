@@ -48,6 +48,7 @@ final class MapLibreEngine implements MapEngine {
     /** The map style's source of incidents: icons, and lines along the jammed roads. */
     private static final String INCIDENTS = "vectorTilesIncidents";
 
+    private final Context context;
     private final MapLibreMap map;
     private final MapView view;
     private final float density;
@@ -67,6 +68,7 @@ final class MapLibreEngine implements MapEngine {
     private final List<Consumer<LatLng>> onLong = new ArrayList<>();
 
     MapLibreEngine(Context context, MapLibreMap map, MapView view) {
+        this.context = context.getApplicationContext();
         this.map = map;
         this.view = view;
         density = context.getResources().getDisplayMetrics().density;
@@ -230,12 +232,30 @@ final class MapLibreEngine implements MapEngine {
     public boolean setScheme(boolean dark, boolean nowSpace, Runnable ready) {
         boolean spaceChanged = nowSpace != space;
         space = nowSpace;
-        // space and dark share TomTom's style: a change between them reloads it for the other paint
-        if (url != null && !spaceChanged && url.equals(NavMap.styleUrl(dark))) {
+        boolean googleTiles = GoogleNavApi.useGoogle(context);
+        String targetTag = googleTiles ? ("google-tiles:" + dark + ":" + GoogleNavApi.apiKey(context).hashCode())
+                : NavMap.styleUrl(dark);
+        if (url != null && !spaceChanged && url.equals(targetTag)) {
             return false;
         }
-        url = NavMap.styleUrl(dark);
+        url = targetTag;
         style = null;
+        if (googleTiles) {
+            android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+            new Thread(() -> {
+                String json = GoogleNavApi.buildMapLibreStyleJson(context, dark);
+                main.post(() -> {
+                    if (!targetTag.equals(url)) {
+                        return;
+                    }
+                    map.setStyle(new Style.Builder().fromJson(json), loaded -> {
+                        onStyle(loaded, dark);
+                        ready.run();
+                    });
+                });
+            }, "google-tiles-session").start();
+            return true;
+        }
         map.setStyle(new Style.Builder().fromUri(url), loaded -> {
             onStyle(loaded, dark);
             ready.run();
