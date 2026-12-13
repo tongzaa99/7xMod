@@ -74,13 +74,13 @@ public final class CockpitDock {
         }
         if (btnRear != null) {
             btnRear.setOnClickListener(v -> {
-                ShortcutPerformer.perform(ctx, ShortcutAction.MIRROR);
+                ShortcutPerformer.perform(ctx, ShortcutAction.MIRROR.key, ShortcutPerformer.FROM_HOME, null);
                 style(btnRear, cfg.isRearViewEnabled(), accent, onAccent, sunken, text);
             });
         }
         if (btnDim != null) {
             btnDim.setOnClickListener(v -> {
-                ShortcutPerformer.perform(ctx, ShortcutAction.DIM);
+                ShortcutPerformer.perform(ctx, ShortcutAction.DIM.key, ShortcutPerformer.FROM_HOME, null);
                 style(btnDim, cfg.isDimOverlayEnabled(), accent, onAccent, sunken, text);
             });
         }
