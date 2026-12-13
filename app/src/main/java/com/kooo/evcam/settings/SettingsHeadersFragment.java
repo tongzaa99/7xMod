@@ -118,7 +118,7 @@ public class SettingsHeadersFragment extends PreferenceFragmentCompat {
         for (int i = 0; i < source.getPreferenceCount(); i++) {
             Preference child = source.getPreference(i);
             String key = child.getKey();
-            if (key == null) {
+            if (key == null || "pref_back_to_recording".equals(key)) {
                 continue;
             }
             boolean section = child instanceof PreferenceGroup;

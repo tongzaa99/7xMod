@@ -372,7 +372,7 @@ public class HomeFragment extends Fragment {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         } else {
             int perRow = Math.min(4, Math.max(1, quickKeys.size()));
-            int rowHeight = dp(134);
+            int rowHeight = dp(146);
             for (int i = 0; i < quickKeys.size(); i += perRow) {
                 LinearLayout row = new LinearLayout(requireContext());
                 row.setOrientation(LinearLayout.HORIZONTAL);
@@ -663,8 +663,9 @@ public class HomeFragment extends Fragment {
             boolean selected = i == activeTab;
             tabViews[i].setActivated(selected);
             tabViews[i].setBackground(com.kooo.evcam.ui.AppAccent.pillBackground(requireContext(), selected));
-            tabViews[i].setTextColor(ContextCompat.getColor(requireContext(),
-                    selected ? R.color.on_energy : R.color.text_secondary));
+            tabViews[i].setTextColor(selected
+                    ? com.kooo.evcam.ui.AppAccent.onPrimary(requireContext())
+                    : ContextCompat.getColor(requireContext(), R.color.text_secondary));
         }
     }
 
@@ -798,8 +799,9 @@ public class HomeFragment extends Fragment {
                 state.setBackground(com.kooo.evcam.ui.AppAccent.pillBackground(requireContext(), active));
                 view.setActivated(active);
                 view.setBackground(com.kooo.evcam.ui.AppAccent.cardBackground(requireContext(), active));
-                state.setTextColor(ContextCompat.getColor(requireContext(),
-                        active ? R.color.on_energy : R.color.text_secondary));
+                state.setTextColor(active
+                        ? com.kooo.evcam.ui.AppAccent.onPrimary(requireContext())
+                        : ContextCompat.getColor(requireContext(), R.color.text_secondary));
             });
             return this;
         }
@@ -844,7 +846,9 @@ public class HomeFragment extends Fragment {
         int accentText = com.kooo.evcam.ui.AppAccent.text(context);
         recToggle.setBackgroundTintList(ColorStateList.valueOf(
                 rec ? ContextCompat.getColor(context, R.color.recording) : accentPrimary));
-        recToggle.setTextColor(ContextCompat.getColor(context, R.color.on_energy));
+        recToggle.setTextColor(rec
+                ? ContextCompat.getColor(context, R.color.white)
+                : com.kooo.evcam.ui.AppAccent.onPrimary(context));
         statusMood.setTextColor(accentText);
         statusTheme.setTextColor(accentText);
         brandTagline.setTextColor(accentText);
@@ -1250,7 +1254,7 @@ public class HomeFragment extends Fragment {
         Context ctx = requireContext();
         tv.setBackground(com.kooo.evcam.ui.AppAccent.pillBackground(ctx, active));
         tv.setTextColor(active
-                ? ContextCompat.getColor(ctx, R.color.on_energy)
+                ? com.kooo.evcam.ui.AppAccent.onPrimary(ctx)
                 : ContextCompat.getColor(ctx, R.color.text_secondary));
     }
 
@@ -1327,7 +1331,7 @@ public class HomeFragment extends Fragment {
         if (isAdded()) {
             Context ctx = requireContext();
             int accent = com.kooo.evcam.ui.AppAccent.primary(ctx);
-            int onAccent = ContextCompat.getColor(ctx, R.color.on_energy);
+            int onAccent = com.kooo.evcam.ui.AppAccent.onPrimary(ctx);
             int sunken = ContextCompat.getColor(ctx, R.color.sunken);
             int text = ContextCompat.getColor(ctx, R.color.text_primary);
             styleDockButton(dockHomeBtn, !quick, accent, onAccent, sunken, text);
@@ -1371,7 +1375,7 @@ public class HomeFragment extends Fragment {
             tpmsValues.setText("36 · 36 / 38 · 38");
         }
         int accent = com.kooo.evcam.ui.AppAccent.primary(ctx);
-        int onAccent = ContextCompat.getColor(ctx, R.color.on_energy);
+        int onAccent = com.kooo.evcam.ui.AppAccent.onPrimary(ctx);
         int sunken = ContextCompat.getColor(ctx, R.color.sunken);
         int text = ContextCompat.getColor(ctx, R.color.text_primary);
         styleDockButton(dockRearBtn, config.isRearViewEnabled(), accent, onAccent, sunken, text);

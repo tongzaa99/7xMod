@@ -45,13 +45,13 @@ public final class AppAccent {
     }
 
     public static final Palette[] ALL = {
-            new Palette("orange", R.string.accent_orange, 0xFFF26B38, 0xFFF58A5E, 0xFFC9491A, 0xFF3A2419, 0xFFFDEDE6),
-            new Palette("cyan", R.string.accent_cyan, 0xFF06B6D4, 0xFF38BDF8, 0xFF0284C7, 0xFF102E3A, 0xFFE0F7FA),
-            new Palette("blue", R.string.accent_blue, 0xFF3B82F6, 0xFF60A5FA, 0xFF2563EB, 0xFF172544, 0xFFE8F0FE),
-            new Palette("emerald", R.string.accent_emerald, 0xFF10B981, 0xFF34D399, 0xFF059669, 0xFF103126, 0xFFE6F9F1),
-            new Palette("violet", R.string.accent_violet, 0xFF8B5CF6, 0xFFA78BFA, 0xFF7C3AED, 0xFF281B45, 0xFFF3E8FF),
-            new Palette("crimson", R.string.accent_crimson, 0xFFEF4444, 0xFFF87171, 0xFFDC2626, 0xFF3A171A, 0xFFFEE2E2),
-            new Palette("gold", R.string.accent_gold, 0xFFEAB308, 0xFFFACC15, 0xFFCA8A04, 0xFF362B12, 0xFFFEF9C3)
+            new Palette("orange", R.string.accent_orange, 0xFFD27A56, 0xFFFFB599, 0xFFFFB599, 0xFF4A2E23, 0xFF4A2E23),
+            new Palette("cyan", R.string.accent_cyan, 0xFF06B6D4, 0xFF6DD8CD, 0xFF6DD8CD, 0xFF102E3A, 0xFF102E3A),
+            new Palette("blue", R.string.accent_blue, 0xFF3B82F6, 0xFF60A5FA, 0xFF60A5FA, 0xFF172544, 0xFF172544),
+            new Palette("emerald", R.string.accent_emerald, 0xFF10B981, 0xFF34D399, 0xFF34D399, 0xFF103126, 0xFF103126),
+            new Palette("violet", R.string.accent_violet, 0xFF8B5CF6, 0xFFA78BFA, 0xFFA78BFA, 0xFF281B45, 0xFF281B45),
+            new Palette("crimson", R.string.accent_crimson, 0xFFEF4444, 0xFFF87171, 0xFFF87171, 0xFF3A171A, 0xFF3A171A),
+            new Palette("gold", R.string.accent_gold, 0xFFEAB308, 0xFFFACC15, 0xFFFACC15, 0xFF362B12, 0xFF362B12)
     };
 
     private AppAccent() {
@@ -69,6 +69,13 @@ public final class AppAccent {
 
     public static int primary(Context context) {
         return current(context).primary;
+    }
+
+    /** High-contrast foreground color (text/icon) on top of {@link #primary(Context)}. */
+    public static int onPrimary(Context context) {
+        int c = primary(context);
+        double lum = (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255.0;
+        return lum > 0.52 ? 0xFF140B06 : Color.WHITE;
     }
 
     public static int text(Context context) {

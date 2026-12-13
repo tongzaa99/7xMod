@@ -9,7 +9,7 @@
 <resources>
     <dimen name="title_bar_height">64dp</dimen>
     <dimen name="status_bar_height">48dp</dimen>
-    <dimen name="list_width">280dp</dimen>
+    <dimen name="list_width">310dp</dimen>
     <dimen name="rail_width">380dp</dimen>
     <dimen name="corner_radius">20dp</dimen>
     <dimen name="gutter">12dp</dimen>

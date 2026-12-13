@@ -38,7 +38,7 @@ public final class CockpitDock {
         Context ctx = activity;
         AppConfig cfg = new AppConfig(ctx);
         int accent = AppAccent.primary(ctx);
-        int onAccent = ContextCompat.getColor(ctx, R.color.on_energy);
+        int onAccent = AppAccent.onPrimary(ctx);
         int sunken = ContextCompat.getColor(ctx, R.color.sunken);
         int text = ContextCompat.getColor(ctx, R.color.text_primary);
 
