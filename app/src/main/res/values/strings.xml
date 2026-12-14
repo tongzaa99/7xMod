@@ -2095,11 +2095,11 @@ Then reopen this app.</string>
     <string name="nav_hud_switch">Next turn on the HUD</string>
     <string name="nav_mute">Voice on or off</string>
     <string name="nav_recenter">Back to the car</string>
-    <string name="nav_no_map">The map needs a TomTom key. Turn-by-turn guidance still works without the map.</string>
-    <string name="nav_error_no_key">This build has no TomTom key (TOMTOM_API_KEY)</string>
-    <string name="nav_error_offline">No internet: could not reach TomTom</string>
-    <string name="nav_error_no_road">TomTom found no road to that place</string>
-    <string name="nav_error_route">TomTom could not give a route</string>
+    <string name="nav_no_map">Free OpenStreetMap is active. Add a Google Maps API key in Settings → Navigation for live traffic and EV routing.</string>
+    <string name="nav_error_no_key">Free Map active — add a Google Maps API key in Settings → Navigation to search routes</string>
+    <string name="nav_error_offline">No internet: could not reach map server</string>
+    <string name="nav_error_no_road">No drivable road found to that destination</string>
+    <string name="nav_error_route">Could not calculate a route</string>
     <string name="nav_m">%1$d m</string>
     <string name="nav_km_1">%1$s km</string>
     <string name="nav_km">%1$d km</string>
@@ -2628,7 +2628,7 @@ Then reopen this app.</string>
     <string name="cockpit_map_chargers">800V Chargers (%1$s)</string>
     <string name="cockpit_map_pugev">PugEV Live</string>
     <string name="cockpit_pugev_opening">Opening PugEV…</string>
-    <string name="cockpit_pugev_fallback">PugEV app not installed — opening pugev.com</string>
+    <string name="cockpit_pugev_fallback">PugEV app not installed — opening PlugShare live EV charger map</string>
     <string name="cockpit_map_idle_title">Google Maps EV ready</string>
     <string name="cockpit_map_idle_sub">Tap Search route or add API key in Navigation Settings</string>
     <string name="cockpit_media_youtube">YouTube</string>

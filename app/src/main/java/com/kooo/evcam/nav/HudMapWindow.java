@@ -40,7 +40,7 @@ final class HudMapWindow implements Navigator.Listener {
 
     void show(Context context) {
         if (root != null || failed || Build.VERSION.SDK_INT < Build.VERSION_CODES.R
-                || !com.kooo.evcam.overlay.OverlayAccess.canDrawOnHud(context) || !Navigator.hasKey()) {
+                || !com.kooo.evcam.overlay.OverlayAccess.canDrawOnHud(context)) {
             return;
         }
         Display hud = HudDisplay.find(context);

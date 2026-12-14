@@ -29,7 +29,7 @@ public final class EmbeddedNavMap implements Navigator.Listener {
     }
 
     private void attach() {
-        if (destroyed || !Navigator.hasKey()) {
+        if (destroyed) {
             return;
         }
         try {
@@ -92,7 +92,7 @@ public final class EmbeddedNavMap implements Navigator.Listener {
         started = true;
         Navigator.get().attach(context);
         Navigator.get().addListener(this);
-        if (mapHost == null && Navigator.hasKey()) {
+        if (mapHost == null) {
             attach();
         }
         if (mapHost != null) {

@@ -2066,11 +2066,11 @@
     <string name="nav_hud_switch">แสดงทางเลี้ยวถัดไปบน HUD</string>
     <string name="nav_mute">เปิดหรือปิดเสียงบอกทาง</string>
     <string name="nav_recenter">กลับไปที่รถ</string>
-    <string name="nav_no_map">แผนที่ต้องใช้คีย์ TomTom การนำทางทีละจุดยังใช้ได้แม้ไม่มีแผนที่</string>
-    <string name="nav_error_no_key">บิลด์นี้ไม่มีคีย์ TomTom (TOMTOM_API_KEY)</string>
-    <string name="nav_error_offline">ไม่มีอินเทอร์เน็ต: ติดต่อ TomTom ไม่ได้</string>
-    <string name="nav_error_no_road">TomTom ไม่พบถนนไปยังที่นั่น</string>
-    <string name="nav_error_route">TomTom ให้เส้นทางไม่ได้</string>
+    <string name="nav_no_map">กำลังใช้แผนที่ฟรี (OpenStreetMap) — ใส่ Google Maps API Key ในตั้งค่า → ระบบนำทาง เพื่อเปิดจราจรสดและนำทาง EV</string>
+    <string name="nav_error_no_key">กำลังใช้แผนที่ฟรี — ใส่ Google Maps API Key ในตั้งค่า → ระบบนำทาง เพื่อค้นหาเส้นทาง</string>
+    <string name="nav_error_offline">ไม่มีอินเทอร์เน็ต: ติดต่อเซิร์ฟเวอร์แผนที่ไม่ได้</string>
+    <string name="nav_error_no_road">ไม่พบเส้นทางรถยนต์ไปยังจุดหมายนี้</string>
+    <string name="nav_error_route">ไม่สามารถคำนวณเส้นทางได้</string>
     <string name="nav_m">%1$d ม.</string>
     <string name="nav_km_1">%1$s กม.</string>
     <string name="nav_km">%1$d กม.</string>
@@ -2603,7 +2603,7 @@
     <string name="cockpit_map_chargers">จุดชาร์จ 800V (%1$s)</string>
     <string name="cockpit_map_pugev">PugEV สด</string>
     <string name="cockpit_pugev_opening">กำลังเปิดแอป PugEV…</string>
-    <string name="cockpit_pugev_fallback">ยังไม่ได้ติดตั้งแอป PugEV — เปิดเว็บ pugev.com แทน</string>
+    <string name="cockpit_pugev_fallback">ยังไม่ได้ติดตั้งแอป PugEV — เปิดแผนที่จุดชาร์จ PlugShare สดแทน</string>
     <string name="cockpit_map_idle_title">Google Maps EV พร้อมนำทาง</string>
     <string name="cockpit_map_idle_sub">แตะค้นหาเส้นทาง หรือตั้งค่า API Key ในหน้านำทาง</string>
     <string name="cockpit_media_youtube">YouTube</string>

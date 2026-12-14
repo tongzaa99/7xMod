@@ -1165,7 +1165,7 @@ public class HomeFragment extends Fragment {
         com.kooo.evcam.ui.Notice.makeText(ctx, R.string.cockpit_pugev_fallback, Toast.LENGTH_LONG).show();
         if (mediaWebView != null) {
             selectMediaApp("web");
-            mediaWebView.loadUrl("https://www.pugev.com");
+            mediaWebView.loadUrl("https://www.plugshare.com/");
         }
     }
 

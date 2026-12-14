@@ -204,11 +204,7 @@ public class NavigationActivity extends AppCompatActivity implements Navigator.L
     }
 
     private void setUpMap() {
-        if (!Navigator.hasKey()) {
-            AppLog.w(TAG, "no map: no key");
-            findViewById(R.id.nav_no_map).setVisibility(View.VISIBLE);
-            return;
-        }
+        findViewById(R.id.nav_no_map).setVisibility(View.GONE);
         mapHost = new MapHost(this, findViewById(R.id.nav_map), this::onMap);
     }
 

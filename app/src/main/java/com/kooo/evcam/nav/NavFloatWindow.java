@@ -379,7 +379,7 @@ public final class NavFloatWindow implements Navigator.Listener {
     // ---- building ----
 
     private void addMap(int bar) {
-        if (!Navigator.hasKey()) {
+        if (false && !Navigator.hasKey()) {
             TextView none = new TextView(context);
             none.setText(R.string.nav_no_map);
             none.setTextAppearance(R.style.TextAppearance_Cam_Body);
