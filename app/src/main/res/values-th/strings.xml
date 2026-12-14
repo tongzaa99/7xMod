@@ -2603,7 +2603,11 @@
     <string name="cockpit_map_chargers">จุดชาร์จ 800V (%1$s)</string>
     <string name="cockpit_map_pugev">PugEV สด</string>
     <string name="cockpit_pugev_opening">กำลังเปิดแอป PugEV…</string>
-    <string name="cockpit_pugev_fallback">ยังไม่ได้ติดตั้งแอป PugEV — เปิดแผนที่จุดชาร์จ PlugShare สดแทน</string>
+    <string name="cockpit_pugev_fallback">ยังไม่ได้ติดตั้งแอป PugEV บนจอรถ</string>
+    <string name="cockpit_pugev_install_title">ติดตั้งแอป PugEV (ไม่ต้องล็อกอิน Google)</string>
+    <string name="cockpit_pugev_install_msg">ยังไม่ได้ติดตั้งแอป PugEV บนรถ คุณสามารถกดดาวน์โหลดไฟล์ APK ของ PugEV โดยตรง หรือลง Aurora Store (โหลดแอปจาก Play Store ได้โดยไม่ต้องใส่บัญชี Google) แล้วกดติดตั้งได้เลย</string>
+    <string name="cockpit_pugev_btn_apk">โหลดไฟล์ PugEV APK</string>
+    <string name="cockpit_pugev_btn_aurora">โหลด Aurora Store</string>
     <string name="cockpit_map_idle_title">Google Maps EV พร้อมนำทาง</string>
     <string name="cockpit_map_idle_sub">แตะค้นหาเส้นทาง หรือตั้งค่า API Key ในหน้านำทาง</string>
     <string name="cockpit_media_youtube">YouTube</string>

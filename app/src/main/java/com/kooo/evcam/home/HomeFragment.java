@@ -1162,11 +1162,21 @@ public class HomeFragment extends Fragment {
             startActivity(launch);
             return;
         }
-        com.kooo.evcam.ui.Notice.makeText(ctx, R.string.cockpit_pugev_fallback, Toast.LENGTH_LONG).show();
-        if (mediaWebView != null) {
-            selectMediaApp("web");
-            mediaWebView.loadUrl("https://www.plugshare.com/");
-        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx, R.style.Theme_Cam_MaterialAlertDialog)
+                .setTitle(R.string.cockpit_pugev_install_title)
+                .setMessage(R.string.cockpit_pugev_install_msg)
+                .setPositiveButton(R.string.cockpit_pugev_btn_apk, (d, w) -> {
+                    Intent view = new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://apkcombo.com/pugev/nuttapol.rou.pugev/download/apk"));
+                    startActivity(view);
+                })
+                .setNeutralButton(R.string.cockpit_pugev_btn_aurora, (d, w) -> {
+                    Intent view = new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://auroraoss.com/downloads/AuroraStore/"));
+                    startActivity(view);
+                })
+                .setNegativeButton(R.string.action_close, null)
+                .show();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -1372,7 +1382,7 @@ public class HomeFragment extends Fragment {
         }
 
         if (tpmsValues != null) {
-            tpmsValues.setText("36 · 36 / 38 · 38");
+            tpmsValues.setText("36  36\n38  38");
         }
         int accent = com.kooo.evcam.ui.AppAccent.primary(ctx);
         int onAccent = com.kooo.evcam.ui.AppAccent.onPrimary(ctx);

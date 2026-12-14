@@ -16,7 +16,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_home_wallpaper"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="10dp">
     <!--
   7xDash：和主页一个样子 —— 页边 16dp，标题下面不画分隔线，内容放在一张大圆角卡片上（bg_surface_card）。
 -->

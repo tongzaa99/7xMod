@@ -223,9 +223,13 @@
             android:id="@+id/dock_tpms_values"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:fontFamily="monospace"
+            android:gravity="center_horizontal"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Cam.Caption"
-            android:textColor="@color/text_primary" />
+            android:textColor="@color/text_primary"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

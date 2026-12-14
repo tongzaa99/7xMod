@@ -2628,7 +2628,11 @@ Then reopen this app.</string>
     <string name="cockpit_map_chargers">800V Chargers (%1$s)</string>
     <string name="cockpit_map_pugev">PugEV Live</string>
     <string name="cockpit_pugev_opening">Opening PugEV…</string>
-    <string name="cockpit_pugev_fallback">PugEV app not installed — opening PlugShare live EV charger map</string>
+    <string name="cockpit_pugev_fallback">PugEV app is not installed on this head unit</string>
+    <string name="cockpit_pugev_install_title">Install PugEV (No Google Login)</string>
+    <string name="cockpit_pugev_install_msg">PugEV is not installed yet. Download the APK directly or install Aurora Store (anonymous Play Store client, no Google account needed) to install PugEV on your Zeekr 7X.</string>
+    <string name="cockpit_pugev_btn_apk">Download PugEV APK</string>
+    <string name="cockpit_pugev_btn_aurora">Get Aurora Store</string>
     <string name="cockpit_map_idle_title">Google Maps EV ready</string>
     <string name="cockpit_map_idle_sub">Tap Search route or add API key in Navigation Settings</string>
     <string name="cockpit_media_youtube">YouTube</string>

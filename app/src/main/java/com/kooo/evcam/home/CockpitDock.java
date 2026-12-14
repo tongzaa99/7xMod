@@ -52,7 +52,7 @@ public final class CockpitDock {
         TextView tpms = dock.findViewById(R.id.dock_tpms_values);
 
         if (tpms != null) {
-            tpms.setText("36 · 36 / 38 · 38");
+            tpms.setText("36  36\n38  38");
         }
 
         style(btnHome, "home".equals(activePage), accent, onAccent, sunken, text);
