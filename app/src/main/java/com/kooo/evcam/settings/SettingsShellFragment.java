@@ -79,7 +79,7 @@ public class SettingsShellFragment extends Fragment {
         }
         // 进出二级界面时标题区要跟着变
         getChildFragmentManager().addOnBackStackChangedListener(this::refreshTitle);
-        com.kooo.evcam.home.CockpitDock.bind(requireActivity(), view, "settings");
+        com.kooo.evcam.home.CockpitDock.bind(view, requireActivity(), "settings");
         bindLevel(view);
         if (slidingPane != null && new com.kooo.evcam.AppConfig(requireContext()).isMenuOnRight()) {
             // 分区列表挪到右边：整个两栏按从右往左排，两栏里面各自仍按从左往右排（字、图标不跟着翻）
